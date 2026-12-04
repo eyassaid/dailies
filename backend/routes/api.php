@@ -1,0 +1,31 @@
+<?php
+
+use App\Http\Controllers\Api\Auth\AuthController;
+use App\Http\Controllers\Api\Bill\BillController;
+use App\Http\Controllers\Api\Goal\GoalController;
+use App\Http\Controllers\Api\Note\NoteController;
+use App\Http\Controllers\Api\Summary\SummaryController;
+use App\Http\Controllers\Api\Tag\TagController;
+use App\Http\Controllers\Api\Task\TaskController;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('auth')->group(function () {
+    Route::post('register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+
+    Route::middleware('auth:api')->group(function () {
+        Route::get('me', [AuthController::class, 'me']);
+        Route::post('logout', [AuthController::class, 'logout']);
+    });
+});
+
+Route::middleware('auth:api')->group(function () {
+    Route::apiResource('tags', TagController::class)->except('show');
+    Route::apiResource('notes', NoteController::class);
+    Route::apiResource('goals', GoalController::class);
+    Route::put('goals/{goal}/progress', [GoalController::class, 'updateProgress'])->name('goals.progress');
+    Route::apiResource('bills', BillController::class);
+    Route::apiResource('tasks', TaskController::class)->except('show');
+    Route::get('summary', [SummaryController::class, 'show'])->name('summary.show');
+    Route::get('bills/{bill}/image', [BillController::class, 'image'])->name('bills.image');
+});

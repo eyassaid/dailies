@@ -1,0 +1,142 @@
+<?php
+
+namespace Tests\Feature\Tag;
+
+use App\Models\Note;
+use App\Models\Tag;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Passport\Passport;
+use Tests\TestCase;
+
+class TagControllerTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $user;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->user = User::factory()->create();
+    }
+
+    public function test_guest_cannot_list_tags(): void
+    {
+        $this->getJson('/api/tags')->assertUnauthorized();
+    }
+
+    public function test_user_lists_only_own_tags_with_note_counts(): void
+    {
+        $tag = Tag::factory()->for($this->user)->create(['name' => 'work']);
+        Note::factory()->for($this->user)->create()->tags()->attach($tag);
+        Tag::factory()->create(['name' => 'someone-else']);
+        Passport::actingAs($this->user);
+
+        $this->getJson('/api/tags')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.name', 'work')
+            ->assertJsonPath('data.0.notes_count', 1);
+    }
+
+    public function test_user_can_search_tags(): void
+    {
+        Tag::factory()->for($this->user)->create(['name' => 'travel']);
+        Tag::factory()->for($this->user)->create(['name' => 'work']);
+        Passport::actingAs($this->user);
+
+        $this->getJson('/api/tags?search=TRA')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.name', 'travel');
+    }
+
+    public function test_user_can_create_tag_and_name_is_normalized(): void
+    {
+        Passport::actingAs($this->user);
+
+        $this->postJson('/api/tags', ['name' => '  Side   Project '])
+            ->assertCreated()
+            ->assertJsonPath('data.name', 'side project')
+            ->assertJsonPath('data.notes_count', 0);
+
+        $this->assertDatabaseHas('tags', ['user_id' => $this->user->id, 'name' => 'side project']);
+    }
+
+    public function test_tag_names_are_unique_per_user(): void
+    {
+        Tag::factory()->for($this->user)->create(['name' => 'work']);
+        Passport::actingAs($this->user);
+
+        $this->postJson('/api/tags', ['name' => 'WORK'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['name']);
+    }
+
+    public function test_different_users_can_have_same_tag_name(): void
+    {
+        Tag::factory()->create(['name' => 'work']);
+        Passport::actingAs($this->user);
+
+        $this->postJson('/api/tags', ['name' => 'work'])->assertCreated();
+    }
+
+    public function test_create_tag_requires_name(): void
+    {
+        Passport::actingAs($this->user);
+
+        $this->postJson('/api/tags', [])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['name']);
+    }
+
+    public function test_user_can_rename_own_tag(): void
+    {
+        $tag = Tag::factory()->for($this->user)->create(['name' => 'old']);
+        Passport::actingAs($this->user);
+
+        $this->putJson("/api/tags/{$tag->id}", ['name' => 'New'])
+            ->assertOk()
+            ->assertJsonPath('data.name', 'new');
+    }
+
+    public function test_user_cannot_rename_other_users_tag(): void
+    {
+        $tag = Tag::factory()->create();
+        Passport::actingAs($this->user);
+
+        $this->putJson("/api/tags/{$tag->id}", ['name' => 'mine'])->assertForbidden();
+    }
+
+    public function test_deleting_tag_detaches_it_from_notes(): void
+    {
+        $tag = Tag::factory()->for($this->user)->create();
+        $note = Note::factory()->for($this->user)->create();
+        $note->tags()->attach($tag);
+        Passport::actingAs($this->user);
+
+        $this->deleteJson("/api/tags/{$tag->id}")->assertNoContent();
+
+        $this->assertModelMissing($tag);
+        $this->assertModelExists($note);
+        $this->assertDatabaseMissing('note_tag', ['tag_id' => $tag->id]);
+    }
+
+    public function test_user_cannot_delete_other_users_tag(): void
+    {
+        $tag = Tag::factory()->create();
+        Passport::actingAs($this->user);
+
+        $this->deleteJson("/api/tags/{$tag->id}")->assertForbidden();
+        $this->assertModelExists($tag);
+    }
+
+    public function test_deleting_missing_tag_returns_404(): void
+    {
+        Passport::actingAs($this->user);
+
+        $this->deleteJson('/api/tags/999')->assertNotFound();
+    }
+}

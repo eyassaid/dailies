@@ -1,0 +1,156 @@
+<script setup>
+import { computed, onBeforeUnmount, ref } from 'vue'
+import { CircleAlert, ImageUp } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
+import { useBillStore } from '@/stores/bills'
+import { useForm } from '@/composables/useForm'
+import { today } from '@/utils/formatters'
+import BaseModal from '@/components/common/BaseModal.vue'
+import BaseInput from '@/components/common/BaseInput.vue'
+import BaseTextarea from '@/components/common/BaseTextarea.vue'
+import BaseButton from '@/components/common/BaseButton.vue'
+import BillImage from '@/components/bills/BillImage.vue'
+
+const props = defineProps({
+  bill: { type: Object, default: null }, // null = create
+})
+const emit = defineEmits(['close', 'saved'])
+
+const MAX_BYTES = 5 * 1024 * 1024
+const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp']
+
+const billStore = useBillStore()
+const { t } = useI18n()
+const isEdit = computed(() => !!props.bill)
+
+const form = useForm({
+  title: props.bill?.title ?? '',
+  amount: props.bill?.amount ?? '',
+  paid_on: props.bill?.paid_on ?? today(),
+  notes: props.bill?.notes ?? '',
+  image: null,
+})
+const { fields, errors, message, processing } = form
+
+// Picked file preview + drag & drop state
+const previewUrl = ref(null)
+const fileError = ref('')
+const dragging = ref(false)
+
+const imageError = computed(() => fileError.value || errors.value.image?.[0] || '')
+
+const setFile = (file) => {
+  fileError.value = ''
+  if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
+  previewUrl.value = null
+  fields.image = null
+
+  if (!file) return
+  if (!ACCEPTED.includes(file.type)) {
+    fileError.value = t('bills.form.wrongType')
+    return
+  }
+  if (file.size > MAX_BYTES) {
+    fileError.value = t('bills.form.tooLarge')
+    return
+  }
+  fields.image = file
+  previewUrl.value = URL.createObjectURL(file)
+}
+
+const onFileChange = (event) => {
+  setFile(event.target.files?.[0] ?? null)
+  if (!fields.image) event.target.value = ''
+}
+
+const onDrop = (event) => {
+  dragging.value = false
+  setFile(event.dataTransfer.files?.[0] ?? null)
+}
+
+onBeforeUnmount(() => {
+  if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
+})
+
+const save = (values) => {
+  const payload = { ...values, notes: values.notes || '' }
+  if (!payload.image) delete payload.image // keep the current picture on edit
+  return isEdit.value ? billStore.update(props.bill.id, payload) : billStore.create(payload)
+}
+
+const handleSubmit = async () => {
+  try {
+    const bill = await form.submit(save)
+    emit('saved', bill)
+  } catch {
+    // 422 field errors and other messages are rendered from useForm state
+  }
+}
+</script>
+
+<template>
+  <BaseModal
+    :title="isEdit ? t('bills.form.editTitle') : t('bills.form.addTitle')"
+    :description="isEdit ? t('bills.form.editDescription') : t('bills.form.addDescription')"
+    @close="emit('close')"
+  >
+    <form id="bill-form" class="space-y-5" novalidate @submit.prevent="handleSubmit">
+      <div v-if="message" class="flex gap-2 rounded-lg bg-rose-50 dark:bg-rose-500/10 p-3 text-sm text-rose-700 dark:text-rose-300 ring-1 ring-rose-200 dark:ring-rose-400/30" role="alert">
+        <CircleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" /> {{ message }}
+      </div>
+
+      <!-- Picture upload / drop zone -->
+      <div>
+        <span class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">{{ t('bills.form.picture') }}</span>
+        <label
+          for="bill-image"
+          class="relative flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed transition-colors"
+          :class="[
+            previewUrl || isEdit ? 'h-48' : 'h-40',
+            dragging ? 'border-brand-500 bg-brand-50 dark:bg-brand-500/10' : imageError ? 'border-rose-300 dark:border-rose-400/50 bg-rose-50/40 dark:bg-rose-500/10' : 'border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-white/5 hover:border-brand-400 hover:bg-brand-50/40 dark:hover:bg-brand-500/10',
+          ]"
+          @dragover.prevent="dragging = true"
+          @dragleave.prevent="dragging = false"
+          @drop.prevent="onDrop"
+        >
+          <template v-if="previewUrl || isEdit">
+            <img v-if="previewUrl" :src="previewUrl" :alt="t('bills.form.preview')" class="h-full w-full object-contain" />
+            <BillImage v-else :bill="bill" fit="contain" />
+            <span class="absolute end-2 bottom-2 rounded-full bg-white/95 dark:bg-slate-800/95 px-3 py-1 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow ring-1 ring-slate-200 dark:ring-white/10">
+              {{ t('bills.form.replace') }}
+            </span>
+          </template>
+          <template v-else>
+            <div class="flex size-11 items-center justify-center rounded-full bg-white dark:bg-slate-900 text-brand-600 dark:text-brand-400 shadow-sm ring-1 ring-slate-200 dark:ring-white/10">
+              <ImageUp class="size-5" aria-hidden="true" />
+            </div>
+            <i18n-t keypath="bills.form.upload" tag="p" class="mt-3 text-sm text-slate-700 dark:text-slate-200" scope="global">
+              <template #click><span class="font-semibold text-brand-600 dark:text-brand-400">{{ t('bills.form.clickToUpload') }}</span></template>
+            </i18n-t>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ t('bills.form.types') }}</p>
+          </template>
+          <input
+            id="bill-image"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            class="sr-only"
+            @change="onFileChange"
+          />
+        </label>
+        <p v-if="imageError" class="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">{{ imageError }}</p>
+        <p v-else-if="isEdit" class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">{{ t('bills.form.keepCurrent') }}</p>
+      </div>
+
+      <BaseInput id="bill-title" v-model="fields.title" :label="t('bills.form.whatFor')" :placeholder="t('bills.form.whatForPlaceholder')" :error="errors.title" />
+      <div class="grid gap-5 sm:grid-cols-2">
+        <BaseInput id="bill-amount" v-model="fields.amount" type="number" min="0" step="0.01" :label="t('bills.form.amount')" placeholder="0.00" :error="errors.amount" />
+        <BaseInput id="bill-paid-on" v-model="fields.paid_on" type="date" :label="t('bills.form.paidOn')" :error="errors.paid_on" />
+      </div>
+      <BaseTextarea id="bill-notes" v-model="fields.notes" :label="t('bills.form.notes')" :hint="t('common.optional')" :rows="2" :error="errors.notes" />
+    </form>
+    <template #footer>
+      <BaseButton variant="secondary" @click="emit('close')">{{ t('common.cancel') }}</BaseButton>
+      <BaseButton type="submit" form="bill-form" :loading="processing">{{ isEdit ? t('common.saveChanges') : t('bills.form.save') }}</BaseButton>
+    </template>
+  </BaseModal>
+</template>

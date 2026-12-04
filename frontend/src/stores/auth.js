@@ -1,0 +1,86 @@
+import { ref, computed } from 'vue'
+import { defineStore } from 'pinia'
+import authService from '@/api/services/authService'
+import { TOKEN_KEY } from '@/utils/constants'
+import { useNoteStore } from '@/stores/notes'
+import { useTagStore } from '@/stores/tags'
+import { useGoalStore } from '@/stores/goals'
+import { useBillStore } from '@/stores/bills'
+import { useTaskStore } from '@/stores/tasks'
+import { useSummaryStore } from '@/stores/summary'
+
+export const useAuthStore = defineStore('auth', () => {
+  // State
+  const user = ref(null)
+  const token = ref(localStorage.getItem(TOKEN_KEY))
+  const loading = ref(false)
+  const error = ref(null)
+
+  // Getters
+  const isAuthenticated = computed(() => !!token.value)
+
+  // Actions
+  function setSession(res) {
+    token.value = res.token
+    user.value = res.data
+    localStorage.setItem(TOKEN_KEY, res.token)
+  }
+
+  function clearSession() {
+    token.value = null
+    user.value = null
+    localStorage.removeItem(TOKEN_KEY)
+    // Drop every cached record so the next account never sees this one's data
+    for (const store of [useNoteStore(), useTagStore(), useGoalStore(), useBillStore(), useTaskStore(), useSummaryStore()]) {
+      store.$reset()
+    }
+  }
+
+  async function login(credentials) {
+    loading.value = true
+    error.value = null
+    try {
+      setSession(await authService.login(credentials))
+    } catch (e) {
+      error.value = e
+      throw e
+    } finally {
+      loading.value = false
+    }
+  }
+
+  async function register(payload) {
+    loading.value = true
+    error.value = null
+    try {
+      setSession(await authService.register(payload))
+    } catch (e) {
+      error.value = e
+      throw e
+    } finally {
+      loading.value = false
+    }
+  }
+
+  async function fetchUser() {
+    if (!token.value || user.value) return
+    const res = await authService.me()
+    user.value = res.data
+  }
+
+  async function logout() {
+    try {
+      await authService.logout()
+    } finally {
+      clearSession()
+    }
+  }
+
+  function $reset() {
+    clearSession()
+    loading.value = false
+    error.value = null
+  }
+
+  return { user, token, loading, error, isAuthenticated, login, register, fetchUser, logout, $reset }
+})

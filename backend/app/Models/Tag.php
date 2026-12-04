@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\TagFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Str;
+
+class Tag extends Model
+{
+    /** @use HasFactory<TagFactory> */
+    use HasFactory;
+
+    protected $fillable = ['name'];
+
+    /**
+     * Tags are stored lower-case with single spaces, so "Work " and "work" are the same tag.
+     */
+    public static function normalizeName(string $name): string
+    {
+        return Str::lower(Str::squish($name));
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function notes(): BelongsToMany
+    {
+        return $this->belongsToMany(Note::class);
+    }
+}

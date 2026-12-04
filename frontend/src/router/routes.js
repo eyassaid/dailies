@@ -1,0 +1,74 @@
+// meta.titleKey: i18n key of the page title (App.vue sets document.title)
+export default [
+  {
+    path: '/login',
+    name: 'login',
+    component: () => import('@/views/auth/LoginView.vue'),
+    props: (route) => ({ redirect: typeof route.query.redirect === 'string' ? route.query.redirect : null }),
+    meta: { guestOnly: true, titleKey: 'pages.login', layout: 'auth' },
+  },
+  {
+    path: '/register',
+    name: 'register',
+    component: () => import('@/views/auth/RegisterView.vue'),
+    meta: { guestOnly: true, titleKey: 'pages.register', layout: 'auth' },
+  },
+  {
+    path: '/',
+    name: 'dashboard',
+    component: () => import('@/views/DashboardView.vue'),
+    meta: { requiresAuth: true, titleKey: 'nav.dashboard' },
+  },
+  {
+    path: '/notes',
+    meta: { requiresAuth: true },
+    children: [
+      { path: '', name: 'notes', component: () => import('@/views/notes/NoteListView.vue'), meta: { titleKey: 'nav.notes' } },
+      { path: 'new', name: 'note-create', component: () => import('@/views/notes/NoteFormView.vue'), meta: { titleKey: 'pages.newNote' } },
+      {
+        path: ':id/edit',
+        name: 'note-edit',
+        component: () => import('@/views/notes/NoteFormView.vue'),
+        props: true,
+        meta: { titleKey: 'pages.editNote' },
+      },
+    ],
+  },
+  {
+    path: '/summary',
+    name: 'summary',
+    component: () => import('@/views/summary/SummaryView.vue'),
+    meta: { requiresAuth: true, titleKey: 'nav.summary' },
+  },
+  {
+    path: '/tasks',
+    name: 'tasks',
+    component: () => import('@/views/tasks/TaskListView.vue'),
+    meta: { requiresAuth: true, titleKey: 'nav.tasks' },
+  },
+  {
+    path: '/tags',
+    name: 'tags',
+    component: () => import('@/views/tags/TagListView.vue'),
+    meta: { requiresAuth: true, titleKey: 'nav.tags' },
+  },
+  {
+    path: '/goals',
+    name: 'goals',
+    component: () => import('@/views/goals/GoalListView.vue'),
+    meta: { requiresAuth: true, titleKey: 'nav.goals' },
+  },
+  {
+    path: '/bills',
+    name: 'bills',
+    component: () => import('@/views/bills/BillListView.vue'),
+    props: (route) => ({ openNew: route.query.new === '1' }),
+    meta: { requiresAuth: true, titleKey: 'nav.bills' },
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    name: 'not-found',
+    component: () => import('@/views/NotFoundView.vue'),
+    meta: { titleKey: 'pages.notFound', layout: 'auth' },
+  },
+]
