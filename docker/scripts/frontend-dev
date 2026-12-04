@@ -1,0 +1,9 @@
+#!/bin/sh
+# Installs frontend packages on first start (or when package-lock.json changed), then runs the Vite dev server.
+set -eu
+
+if [ ! -d node_modules/.bin ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then
+  npm install
+fi
+
+exec npm run dev -- --host 0.0.0.0

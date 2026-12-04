@@ -6,6 +6,12 @@ import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import tailwindcss from '@tailwindcss/vite'
 
+// Hostnames the dev server answers to besides localhost (e.g. the domain a host proxy forwards)
+const allowedHosts = (process.env.VITE_ALLOWED_HOSTS ?? '')
+  .split(',')
+  .map((host) => host.trim())
+  .filter(Boolean)
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [vue(), vueDevTools(), tailwindcss()],
@@ -23,14 +29,14 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 5173,
-    allowedHosts: true,
-    // The browser reaches Vite through nginx, so HMR must connect to nginx's port
-    hmr: { clientPort: Number(process.env.APP_PORT ?? 8080) },
+    strictPort: true,
+    allowedHosts,
     watch: { usePolling: true },
-    // When opened directly on :5173, forward API calls to nginx -> Laravel
+    // The browser calls /api on the Vite server, which forwards it to Laravel.
+    // Same origin for the browser, so no CORS setup is needed in development.
     proxy: {
-      '/api': 'http://nginx',
-      '/oauth': 'http://nginx',
+      '/api': { target: process.env.API_PROXY_TARGET ?? 'http://localhost:8082', changeOrigin: true },
+      '/oauth': { target: process.env.API_PROXY_TARGET ?? 'http://localhost:8082', changeOrigin: true },
     },
   },
 })

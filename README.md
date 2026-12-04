@@ -1,31 +1,75 @@
-# dailyProject
+# Dailies
 
-Laravel (Passport) API + Vue 3 SPA, run with Docker Compose.
+Laravel API in `backend/`, Vue SPA in `frontend/`. Everything runs in Docker.
 
-| Service    | Container  | Purpose                                         |
-|------------|------------|-------------------------------------------------|
-| `app`      | `app`      | PHP 8.3-FPM running Laravel (`backend/`)         |
-| `nginx`    | `nginx`    | Entry point at http://localhost:8080             |
-| `frontend` | `frontend` | Vite dev server for Vue 3 (`frontend/`)          |
-| `mysql`    | `mysql`    | MySQL 8.4 (host port 3307)                        |
-| `redis`    | `redis`    | Redis 7 — Laravel cache store (goal lists)        |
-
-nginx sends `/api/*` and `/oauth/*` to Laravel and everything else to the Vite dev server (HMR included), so the SPA and the API share one origin and need no CORS.
-
-## First-time setup (fresh clone)
-
-```bash
-cp .env.example .env
-cp backend/.env.example backend/.env          # then set DB_PASSWORD=secret
-docker compose up -d --build
-docker compose exec app composer install
-docker compose exec app php artisan key:generate
-docker compose exec app php artisan migrate
-docker compose exec app php artisan passport:keys
-docker compose exec app php artisan passport:client --personal --name="SPA Personal Access Client" --provider=users
+```
+dailies/
+├── backend/            Laravel 13 API (Passport auth), served by php-fpm + nginx
+├── frontend/           Vue 3 + Vite + Tailwind, vue-router, pinia, axios, vue-i18n
+├── docker/
+│   ├── Dockerfile      multi-stage: backend images + frontend build/prod image
+│   ├── nginx/          backend.conf (Laravel), frontend.conf (production SPA)
+│   ├── php/php.ini
+│   └── scripts/        setup-backend, frontend-dev
+└── docker-compose.yml
 ```
 
-Open http://localhost:8080 and register an account.
+## First run
+
+```sh
+cp .env.example .env                              # ports, domain, database passwords
+docker compose --profile setup run --rm setup     # composer install, .env, key, Passport, migrations
+docker compose up -d --build
+```
+
+| Service      | URL                          |
+|--------------|------------------------------|
+| Frontend     | http://localhost:5174        |
+| Backend API  | http://localhost:8082/api    |
+| phpMyAdmin   | http://localhost:8083        |
+| MySQL        | `127.0.0.1:3307`             |
+
+All ports are bound to `127.0.0.1` and set in `.env` (`FRONTEND_PORT`, `API_PORT`, `PMA_PORT`, `DB_PORT_HOST`). The frontend container runs `npm install` on its first start, which can take a minute. `setup` can be run again at any time: each step skips what is already done.
+
+Redis (cache for the goal lists) runs on the internal network only.
+
+## How the two apps talk
+
+The SPA calls `/api/...` on its own origin. In development, Vite proxies those requests to the
+backend nginx (`frontend/vite.config.js`); in production, `docker/nginx/frontend.conf` does the
+same. The browser never makes a cross-origin request, so no CORS setup is needed.
+
+## Running on a server
+
+Same commands as above. The stack listens on `127.0.0.1` only, so publish it with the host's web server:
+
+1. In `.env`, set `APP_URL=https://your-domain`, `VITE_ALLOWED_HOSTS=your-domain`, strong `DB_PASSWORD` / `DB_ROOT_PASSWORD`, and ports that don't clash with other stacks on the server.
+2. Proxy the domain to the frontend port (WebSocket upgrade headers included, for Vite), e.g. with the host's nginx:
+
+   ```nginx
+   location / {
+       proxy_pass http://127.0.0.1:5174;
+       proxy_http_version 1.1;
+       proxy_set_header Upgrade $http_upgrade;
+       proxy_set_header Connection "upgrade";
+       proxy_set_header Host $host;
+       client_max_body_size 20M;   # bill pictures
+   }
+   ```
+
+3. Update later with `git pull && docker compose up -d --build` (plus `docker compose exec app php artisan migrate --force` when there are new migrations).
+
+If your host user's id is not 1000, build with `--build-arg UID=$(id -u) --build-arg GID=$(id -g)` so files written by PHP stay editable on the host.
+
+MySQL keeps the passwords its volume was **first** created with. Changing `DB_PASSWORD` in `.env` later does not change them.
+
+## Production frontend image
+
+```sh
+docker build -f docker/Dockerfile --target frontend -t dailies-frontend .
+```
+
+It serves the built SPA and forwards `/api` and `/oauth` to the `nginx` service.
 
 ## Auth (Laravel Passport)
 
@@ -60,10 +104,11 @@ The UI is available in English and Arabic (right-to-left); switch from the sideb
 
 ## Everyday commands
 
-```bash
+```sh
+docker compose exec app php artisan migrate
 docker compose exec app php artisan test
-docker compose exec app php artisan <command>
+docker compose run --rm --no-deps --entrypoint composer setup require vendor/package
+docker compose exec frontend npm install some-package
 docker compose exec frontend npm run lint
-docker compose exec frontend npm run build
-docker compose logs -f app nginx
+docker compose logs -f frontend
 ```

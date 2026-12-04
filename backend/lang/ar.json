@@ -1,4 +1,5 @@
 {
     "(and :count more error)": "(وخطأ آخر)",
-    "(and :count more errors)": "(و:count أخطاء أخرى)"
+    "(and :count more errors)": "(و:count أخطاء أخرى)",
+    "Not found.": "غير موجود."
 }

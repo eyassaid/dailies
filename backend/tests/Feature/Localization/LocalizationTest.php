@@ -62,4 +62,17 @@ class LocalizationTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonPath('errors.max_target.0', 'يجب ألا يقل الحد الأعلى عن الحد الأدنى.');
     }
+
+    public function test_not_found_responses_do_not_reveal_model_names(): void
+    {
+        Passport::actingAs(User::factory()->create());
+
+        $this->getJson('/api/notes/999999')
+            ->assertNotFound()
+            ->assertExactJson(['message' => 'Not found.']);
+
+        $this->getJson('/api/notes/999999', ['Accept-Language' => 'ar'])
+            ->assertNotFound()
+            ->assertExactJson(['message' => 'غير موجود.']);
+    }
 }

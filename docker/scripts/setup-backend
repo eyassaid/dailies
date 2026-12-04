@@ -1,0 +1,45 @@
+#!/bin/sh
+# One-time backend setup: dependencies, .env, app key, Passport, database.
+# Safe to run again: every step skips what is already done.
+set -eu
+
+composer install --no-interaction --prefer-dist
+
+if [ ! -f .env ]; then
+  echo "Creating .env from .env.example..."
+  cp .env.example .env
+fi
+
+# Point Laravel at the Compose services.
+sed -i "s|^APP_URL=.*|APP_URL=${APP_URL}|" .env
+sed -i 's/^#\{0,1\}[[:space:]]*DB_CONNECTION=.*/DB_CONNECTION=mysql/' .env
+sed -i 's/^#\{0,1\}[[:space:]]*DB_HOST=.*/DB_HOST=db/' .env
+sed -i 's/^#\{0,1\}[[:space:]]*DB_PORT=.*/DB_PORT=3306/' .env
+sed -i "s|^#\{0,1\}[[:space:]]*DB_DATABASE=.*|DB_DATABASE=${DB_DATABASE}|" .env
+sed -i "s|^#\{0,1\}[[:space:]]*DB_USERNAME=.*|DB_USERNAME=${DB_USERNAME}|" .env
+sed -i "s|^#\{0,1\}[[:space:]]*DB_PASSWORD=.*|DB_PASSWORD=${DB_PASSWORD}|" .env
+sed -i 's/^CACHE_STORE=.*/CACHE_STORE=redis/' .env
+sed -i 's/^REDIS_HOST=.*/REDIS_HOST=redis/' .env
+
+if ! grep -q '^APP_KEY=base64:' .env; then
+  php artisan key:generate --force
+fi
+
+# Passport signing keys live in storage/ (git-ignored); generate them once.
+if [ ! -f storage/oauth-private.key ]; then
+  php artisan passport:keys --force
+fi
+
+php artisan migrate --force
+
+# Passport needs a personal access client before createToken() can issue tokens.
+if [ ! -f storage/.passport-client-created ]; then
+  php artisan passport:client --personal --name="SPA Personal Access Client" --provider=users --no-interaction
+  touch storage/.passport-client-created
+fi
+
+# This container runs as root: hand everything it created to www-data (the host user's ids),
+# so php-fpm can read the Passport keys and write logs, and the files stay editable on the host.
+chown -R www-data:www-data vendor .env storage bootstrap/cache
+
+echo "Backend is ready."
