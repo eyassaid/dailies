@@ -30,7 +30,7 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 5173,
     strictPort: true,
-    allowedHosts,
+    allowedHosts:["eyasdev.com","www.eyasdev.com"],
     watch: { usePolling: true },
     // The browser calls /api on the Vite server, which forwards it to Laravel.
     // Same origin for the browser, so no CORS setup is needed in development.
