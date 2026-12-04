@@ -24,10 +24,10 @@ docker compose up -d --build
 
 | Service      | URL                          |
 |--------------|------------------------------|
-| Frontend     | http://localhost:5174        |
-| Backend API  | http://localhost:8082/api    |
-| phpMyAdmin   | http://localhost:8083        |
-| MySQL        | `127.0.0.1:3307`             |
+| Frontend     | http://localhost:5173        |
+| Backend API  | http://localhost:8081/api    |
+| phpMyAdmin   | http://localhost:8080        |
+| MySQL        | `127.0.0.1:3306`             |
 
 All ports are bound to `127.0.0.1` and set in `.env` (`FRONTEND_PORT`, `API_PORT`, `PMA_PORT`, `DB_PORT_HOST`). The frontend container runs `npm install` on its first start, which can take a minute. `setup` can be run again at any time: each step skips what is already done.
 
@@ -44,18 +44,15 @@ same. The browser never makes a cross-origin request, so no CORS setup is needed
 Same commands as above. The stack listens on `127.0.0.1` only, so publish it with the host's web server:
 
 1. In `.env`, set `APP_URL=https://your-domain`, `VITE_ALLOWED_HOSTS=your-domain`, strong `DB_PASSWORD` / `DB_ROOT_PASSWORD`, and ports that don't clash with other stacks on the server.
-2. Proxy the domain to the frontend port (WebSocket upgrade headers included, for Vite), e.g. with the host's nginx:
+2. Point the domain at the frontend port. The SPA, `/api` and Vite's WebSocket all go through it. With Caddy (`/etc/caddy/Caddyfile`), which also gets the HTTPS certificate:
 
-   ```nginx
-   location / {
-       proxy_pass http://127.0.0.1:5174;
-       proxy_http_version 1.1;
-       proxy_set_header Upgrade $http_upgrade;
-       proxy_set_header Connection "upgrade";
-       proxy_set_header Host $host;
-       client_max_body_size 20M;   # bill pictures
+   ```caddy
+   your-domain.com {
+       reverse_proxy 127.0.0.1:5173
    }
    ```
+
+   With nginx instead, proxy `location /` to `http://127.0.0.1:5173` with the `Upgrade`/`Connection` headers and `client_max_body_size 20M`. Don't add a separate `location /api`: Vite forwards it.
 
 3. Update later with `git pull && docker compose up -d --build` (plus `docker compose exec app php artisan migrate --force` when there are new migrations).
 

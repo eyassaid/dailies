@@ -35,8 +35,8 @@ export default defineConfig({
     // The browser calls /api on the Vite server, which forwards it to Laravel.
     // Same origin for the browser, so no CORS setup is needed in development.
     proxy: {
-      '/api': { target: process.env.API_PROXY_TARGET ?? 'http://localhost:8082', changeOrigin: true },
-      '/oauth': { target: process.env.API_PROXY_TARGET ?? 'http://localhost:8082', changeOrigin: true },
+      '/api': { target: process.env.API_PROXY_TARGET ?? 'http://localhost:8081', changeOrigin: true },
+      '/oauth': { target: process.env.API_PROXY_TARGET ?? 'http://localhost:8081', changeOrigin: true },
     },
   },
 })

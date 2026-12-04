@@ -4,7 +4,9 @@ import { TOKEN_KEY } from '@/utils/constants'
 import { currentLocale, t } from '@/i18n'
 
 const http = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  // Same-origin /api by default (Vite in dev, nginx in production proxy it to Laravel);
+  // VITE_API_URL only overrides it.
+  baseURL: import.meta.env.VITE_API_URL || '/api',
   headers: { Accept: 'application/json' },
   timeout: 15000,
 })

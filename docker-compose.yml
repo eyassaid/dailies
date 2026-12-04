@@ -1,7 +1,7 @@
 name: dailies
 
-# Host ports are bound to 127.0.0.1: on a server, a host reverse proxy (nginx/Caddy) publishes
-# the frontend on your domain. Defaults avoid the ports other stacks commonly use; change them in .env.
+# Host ports are bound to 127.0.0.1: on a server, a host reverse proxy (Caddy/nginx) publishes
+# the frontend on your domain. Ports can be changed in .env (FRONTEND_PORT, API_PORT, PMA_PORT, DB_PORT_HOST).
 
 services:
   # ---------- Backend (Laravel API) ----------
@@ -30,7 +30,7 @@ services:
       target: nginx
     restart: unless-stopped
     ports:
-      - "127.0.0.1:${API_PORT:-8082}:80"
+      - "127.0.0.1:${API_PORT:-8081}:80"
     volumes:
       - ./backend:/var/www:ro
     networks:
@@ -42,7 +42,7 @@ services:
     image: mysql:8.4
     restart: unless-stopped
     ports:
-      - "127.0.0.1:${DB_PORT_HOST:-3307}:3306"
+      - "127.0.0.1:${DB_PORT_HOST:-3306}:3306"
     environment:
       MYSQL_DATABASE: ${DB_DATABASE:-laravel}
       MYSQL_USER: ${DB_USERNAME:-laravel}
@@ -75,7 +75,7 @@ services:
     image: phpmyadmin/phpmyadmin
     restart: unless-stopped
     ports:
-      - "127.0.0.1:${PMA_PORT:-8083}:80"
+      - "127.0.0.1:${PMA_PORT:-8080}:80"
     environment:
       PMA_HOST: db
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootsecret}
@@ -94,7 +94,7 @@ services:
     working_dir: /var/www
     entrypoint: ["/bin/sh", "/usr/local/bin/setup-backend"]
     environment:
-      APP_URL: ${APP_URL:-http://localhost:5174}
+      APP_URL: ${APP_URL:-http://localhost:5173}
       DB_DATABASE: ${DB_DATABASE:-laravel}
       DB_USERNAME: ${DB_USERNAME:-laravel}
       DB_PASSWORD: ${DB_PASSWORD:-secret}
@@ -122,7 +122,7 @@ services:
       # Extra hostnames the dev server answers to (comma-separated), e.g. your domain.
       VITE_ALLOWED_HOSTS: ${VITE_ALLOWED_HOSTS:-}
     ports:
-      - "127.0.0.1:${FRONTEND_PORT:-5174}:5173"
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:5173"
     volumes:
       - ./frontend:/app
       - frontend-node-modules:/app/node_modules
