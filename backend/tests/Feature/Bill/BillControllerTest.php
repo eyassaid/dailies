@@ -98,6 +98,57 @@ class BillControllerTest extends TestCase
             ->assertJsonPath('summary.total_amount', '20.25');
     }
 
+    public function test_user_can_set_an_expiration_date(): void
+    {
+        $this->travelTo('2026-12-10 08:00:00');
+        Passport::actingAs($this->user);
+
+        $response = $this->post('/api/bills', [
+            'title' => 'Insurance',
+            'amount' => '120.00',
+            'paid_on' => '2026-12-01',
+            'expires_on' => '2027-01-31',
+            'image' => UploadedFile::fake()->image('receipt.jpg'),
+        ], ['Accept' => 'application/json']);
+
+        $response->assertCreated()->assertJsonPath('data.expires_on', '2027-01-31');
+
+        $id = $response->json('data.id');
+        $this->putJson("/api/bills/{$id}", ['expires_on' => null])
+            ->assertOk()
+            ->assertJsonPath('data.expires_on', null);
+    }
+
+    public function test_expiration_date_must_be_in_the_future(): void
+    {
+        $this->travelTo('2026-12-10 08:00:00');
+        $bill = $this->billWithImage();
+        Passport::actingAs($this->user);
+
+        $this->putJson("/api/bills/{$bill->id}", ['expires_on' => '2026-12-10'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['expires_on']);
+
+        $this->putJson("/api/bills/{$bill->id}", ['expires_on' => 'not-a-date'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['expires_on']);
+    }
+
+    public function test_index_hides_expired_bills_before_they_are_pruned(): void
+    {
+        $this->travelTo('2026-12-10 08:00:00');
+        Bill::factory()->for($this->user)->create(['title' => 'Old', 'amount' => 50, 'expires_on' => '2026-12-10']);
+        Bill::factory()->for($this->user)->create(['title' => 'Current', 'amount' => 30, 'expires_on' => '2026-12-11']);
+        Bill::factory()->for($this->user)->create(['title' => 'Forever', 'amount' => 20, 'expires_on' => null]);
+        Passport::actingAs($this->user);
+
+        $this->getJson('/api/bills')
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonMissing(['title' => 'Old'])
+            ->assertJsonPath('summary.total_amount', '50.00');
+    }
+
     public function test_owner_can_fetch_bill_image(): void
     {
         $bill = $this->billWithImage();

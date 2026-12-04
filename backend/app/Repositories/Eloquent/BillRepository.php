@@ -5,8 +5,10 @@ namespace App\Repositories\Eloquent;
 use App\Models\Bill;
 use App\Models\User;
 use App\Repositories\Contracts\BillRepositoryInterface;
+use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\LazyCollection;
 
 class BillRepository implements BillRepositoryInterface
 {
@@ -41,6 +43,14 @@ class BillRepository implements BillRepositoryInterface
         $bill->delete();
     }
 
+    public function expiredOn(CarbonInterface $day): LazyCollection
+    {
+        return Bill::query()
+            ->whereNotNull('expires_on')
+            ->whereDate('expires_on', '<=', $day->toDateString())
+            ->lazyById();
+    }
+
     /**
      * @return Builder<Bill>
      */
@@ -48,6 +58,8 @@ class BillRepository implements BillRepositoryInterface
     {
         return Bill::query()
             ->whereBelongsTo($user)
+            // Hide expired bills right away, even before the scheduled prune has deleted them
+            ->where(fn (Builder $q) => $q->whereNull('expires_on')->orWhereDate('expires_on', '>', today()->toDateString()))
             ->when($filters['search'] ?? null, fn (Builder $q, string $search) => $q->where('title', 'like', '%'.$search.'%'))
             ->when($filters['from'] ?? null, fn (Builder $q, string $from) => $q->whereDate('paid_on', '>=', $from))
             ->when($filters['to'] ?? null, fn (Builder $q, string $to) => $q->whereDate('paid_on', '<=', $to));

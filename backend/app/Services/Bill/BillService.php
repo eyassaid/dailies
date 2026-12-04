@@ -75,6 +75,23 @@ class BillService
         Storage::disk(self::DISK)->delete($path);
     }
 
+    /**
+     * Deletes every bill whose expiration date has been reached, along with its picture.
+     *
+     * @return int number of bills deleted
+     */
+    public function pruneExpired(): int
+    {
+        $count = 0;
+
+        foreach ($this->repository->expiredOn(today()) as $bill) {
+            $this->delete($bill);
+            $count++;
+        }
+
+        return $count;
+    }
+
     private function storeImage(int $userId, UploadedFile $image): string
     {
         return $image->store("bills/{$userId}", self::DISK);

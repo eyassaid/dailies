@@ -23,6 +23,26 @@ services:
       redis:
         condition: service_healthy
 
+  # Runs Laravel's scheduled tasks (e.g. deleting expired bills).
+  scheduler:
+    container_name: dailies-scheduler
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: php-fpm
+    restart: unless-stopped
+    working_dir: /var/www
+    command: ["php", "artisan", "schedule:work"]
+    volumes:
+      - ./backend:/var/www
+    networks:
+      - dailies
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
   nginx:
     build:
       context: .

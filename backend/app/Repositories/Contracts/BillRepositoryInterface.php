@@ -4,7 +4,9 @@ namespace App\Repositories\Contracts;
 
 use App\Models\Bill;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\LazyCollection;
 
 interface BillRepositoryInterface
 {
@@ -25,4 +27,11 @@ interface BillRepositoryInterface
     public function update(Bill $bill, array $data): Bill;
 
     public function delete(Bill $bill): void;
+
+    /**
+     * Bills whose expiration date is on or before the given day, across all users.
+     *
+     * @return LazyCollection<int, Bill>
+     */
+    public function expiredOn(CarbonInterface $day): LazyCollection;
 }

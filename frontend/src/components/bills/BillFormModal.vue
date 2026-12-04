@@ -4,7 +4,7 @@ import { CircleAlert, ImageUp } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import { useBillStore } from '@/stores/bills'
 import { useForm } from '@/composables/useForm'
-import { today } from '@/utils/formatters'
+import { addDays, today } from '@/utils/formatters'
 import BaseModal from '@/components/common/BaseModal.vue'
 import BaseInput from '@/components/common/BaseInput.vue'
 import BaseTextarea from '@/components/common/BaseTextarea.vue'
@@ -27,6 +27,7 @@ const form = useForm({
   title: props.bill?.title ?? '',
   amount: props.bill?.amount ?? '',
   paid_on: props.bill?.paid_on ?? today(),
+  expires_on: props.bill?.expires_on ?? '',
   notes: props.bill?.notes ?? '',
   image: null,
 })
@@ -36,6 +37,9 @@ const { fields, errors, message, processing } = form
 const previewUrl = ref(null)
 const fileError = ref('')
 const dragging = ref(false)
+
+// The bill is deleted on its expiration date, so the earliest allowed date is tomorrow
+const minExpiry = addDays(today(), 1)
 
 const imageError = computed(() => fileError.value || errors.value.image?.[0] || '')
 
@@ -73,7 +77,7 @@ onBeforeUnmount(() => {
 })
 
 const save = (values) => {
-  const payload = { ...values, notes: values.notes || '' }
+  const payload = { ...values, notes: values.notes || '', expires_on: values.expires_on || '' }
   if (!payload.image) delete payload.image // keep the current picture on edit
   return isEdit.value ? billStore.update(props.bill.id, payload) : billStore.create(payload)
 }
@@ -146,6 +150,15 @@ const handleSubmit = async () => {
         <BaseInput id="bill-amount" v-model="fields.amount" type="number" min="0" step="0.01" :label="t('bills.form.amount')" placeholder="0.00" :error="errors.amount" />
         <BaseInput id="bill-paid-on" v-model="fields.paid_on" type="date" :label="t('bills.form.paidOn')" :error="errors.paid_on" />
       </div>
+      <BaseInput
+        id="bill-expires-on"
+        v-model="fields.expires_on"
+        type="date"
+        :min="minExpiry"
+        :label="t('bills.form.expiresOn')"
+        :hint="t('bills.form.expiresOnHint')"
+        :error="errors.expires_on"
+      />
       <BaseTextarea id="bill-notes" v-model="fields.notes" :label="t('bills.form.notes')" :hint="t('common.optional')" :rows="2" :error="errors.notes" />
     </form>
     <template #footer>

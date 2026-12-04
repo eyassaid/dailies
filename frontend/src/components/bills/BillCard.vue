@@ -1,5 +1,5 @@
 <script setup>
-import { CalendarDays, Maximize2, Pencil, Trash2 } from 'lucide-vue-next'
+import { CalendarDays, Hourglass, Maximize2, Pencil, Trash2 } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import { formatDate, formatMoney } from '@/utils/formatters'
 import BillImage from '@/components/bills/BillImage.vue'
@@ -38,6 +38,9 @@ const { t } = useI18n()
       </div>
       <p class="mt-1 inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
         <CalendarDays class="size-3.5" aria-hidden="true" /> {{ t('bills.paid', { date: formatDate(bill.paid_on) }) }}
+      </p>
+      <p v-if="bill.expires_on" class="mt-1 inline-flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-300">
+        <Hourglass class="size-3.5" aria-hidden="true" /> {{ t('bills.expires', { date: formatDate(bill.expires_on) }) }}
       </p>
       <p v-if="bill.notes" class="mt-2 line-clamp-2 text-sm text-slate-600 dark:text-slate-300">{{ bill.notes }}</p>
       <div class="mt-auto -me-2 -mb-1 flex justify-end pt-3">

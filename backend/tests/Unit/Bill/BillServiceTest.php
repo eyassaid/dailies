@@ -8,6 +8,7 @@ use App\Repositories\Contracts\BillRepositoryInterface;
 use App\Services\Bill\BillService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\LazyCollection;
 use Mockery;
 use RuntimeException;
 use Tests\TestCase;
@@ -112,5 +113,27 @@ class BillServiceTest extends TestCase
         (new BillService($repository))->delete($bill);
 
         Storage::disk(BillService::DISK)->assertMissing('bills/42/old.jpg');
+    }
+
+    public function test_prune_expired_deletes_each_expired_bill_and_its_image(): void
+    {
+        $this->travelTo('2026-12-10 08:00:00');
+        Storage::disk(BillService::DISK)->put('bills/42/a.jpg', 'a');
+        Storage::disk(BillService::DISK)->put('bills/42/b.jpg', 'b');
+        $a = new Bill(['image_path' => 'bills/42/a.jpg']);
+        $b = new Bill(['image_path' => 'bills/42/b.jpg']);
+
+        $repository = Mockery::mock(BillRepositoryInterface::class);
+        $repository->shouldReceive('expiredOn')
+            ->once()
+            ->withArgs(fn ($day) => $day->toDateString() === '2026-12-10')
+            ->andReturn(LazyCollection::make([$a, $b]));
+        $repository->shouldReceive('delete')->once()->with($a);
+        $repository->shouldReceive('delete')->once()->with($b);
+
+        $count = (new BillService($repository))->pruneExpired();
+
+        $this->assertSame(2, $count);
+        $this->assertSame([], Storage::disk(BillService::DISK)->allFiles());
     }
 }

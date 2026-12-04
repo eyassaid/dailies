@@ -39,7 +39,10 @@ const { t } = useI18n()
                 >
                   <BillImage :bill="bill" />
                 </button>
-                <span class="font-medium text-slate-900 dark:text-white">{{ bill.title }}</span>
+                <div class="min-w-0">
+                  <span class="font-medium text-slate-900 dark:text-white">{{ bill.title }}</span>
+                  <p v-if="bill.expires_on" class="text-xs text-amber-700 dark:text-amber-300">{{ t('bills.expires', { date: formatDate(bill.expires_on) }) }}</p>
+                </div>
               </div>
             </td>
             <td class="hidden max-w-xs truncate px-3 py-3 text-slate-500 dark:text-slate-400 md:table-cell">{{ bill.notes || '—' }}</td>
