@@ -59,6 +59,12 @@ export default [
     meta: { requiresAuth: true, titleKey: 'nav.goals' },
   },
   {
+    path: '/expenses',
+    name: 'expenses',
+    component: () => import('@/views/expenses/ExpenseListView.vue'),
+    meta: { requiresAuth: true, titleKey: 'nav.expenses' },
+  },
+  {
     path: '/bills',
     name: 'bills',
     component: () => import('@/views/bills/BillListView.vue'),

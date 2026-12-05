@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\Auth\AuthController;
 use App\Http\Controllers\Api\Bill\BillController;
 use App\Http\Controllers\Api\Diary\DiaryEntryController;
+use App\Http\Controllers\Api\Expense\ExpenseController;
 use App\Http\Controllers\Api\Goal\GoalController;
 use App\Http\Controllers\Api\Summary\SummaryController;
 use App\Http\Controllers\Api\Tag\TagController;
@@ -26,6 +27,7 @@ Route::middleware('auth:api')->group(function () {
     Route::apiResource('goals', GoalController::class);
     Route::put('goals/{goal}/progress', [GoalController::class, 'updateProgress'])->name('goals.progress');
     Route::apiResource('bills', BillController::class);
+    Route::apiResource('expenses', ExpenseController::class)->except('show');
     Route::apiResource('tasks', TaskController::class)->except('show');
     Route::get('summary', [SummaryController::class, 'show'])->name('summary.show');
     Route::get('bills/{bill}/image', [BillController::class, 'image'])->name('bills.image');

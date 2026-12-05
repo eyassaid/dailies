@@ -8,7 +8,7 @@ export const useBillStore = defineStore('bills', () => {
   const items = ref([])
   const meta = ref(null)
   // storage: { used, quota } in bytes for the user's bill pictures
-  const summary = ref({ total_amount: '0.00', storage: null })
+  const summary = ref({ storage: null })
   const loading = ref(false)
   const error = ref(null)
 
@@ -29,7 +29,7 @@ export const useBillStore = defineStore('bills', () => {
       if (request !== latestRequest) return
       items.value = res.data
       meta.value = res.meta ?? null
-      summary.value = { total_amount: '0.00', storage: null, ...res.summary }
+      summary.value = { storage: null, ...res.summary }
     } catch (e) {
       if (request === latestRequest) error.value = e
       throw e
@@ -97,7 +97,7 @@ export const useBillStore = defineStore('bills', () => {
     imageUrls.clear()
     items.value = []
     meta.value = null
-    summary.value = { total_amount: '0.00', storage: null }
+    summary.value = { storage: null }
     loading.value = false
     error.value = null
   }

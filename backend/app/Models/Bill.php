@@ -12,13 +12,11 @@ class Bill extends Model
     /** @use HasFactory<BillFactory> */
     use HasFactory;
 
-    protected $fillable = ['title', 'amount', 'paid_on', 'expires_on', 'notes', 'image_path', 'image_size'];
+    protected $fillable = ['title', 'expires_on', 'image_path', 'image_size'];
 
     protected function casts(): array
     {
         return [
-            'amount' => 'decimal:2',
-            'paid_on' => 'date',
             'expires_on' => 'date',
             'image_size' => 'integer',
         ];

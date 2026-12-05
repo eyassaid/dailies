@@ -57,6 +57,11 @@ class User extends Authenticatable implements OAuthenticatable
         return $this->hasMany(DiaryEntry::class);
     }
 
+    public function expenses(): HasMany
+    {
+        return $this->hasMany(Expense::class);
+    }
+
     public function tags(): HasMany
     {
         return $this->hasMany(Tag::class);
