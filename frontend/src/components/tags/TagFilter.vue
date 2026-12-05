@@ -36,7 +36,7 @@ const toggle = (id) => {
         class="tabular rounded-full px-1.5 py-px text-[11px]"
         :class="isSelected(tag.id) ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'"
       >
-        {{ tag.notes_count }}
+        {{ tag.diary_entries_count }}
       </span>
     </button>
   </div>

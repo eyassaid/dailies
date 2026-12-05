@@ -2,7 +2,7 @@ import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import authService from '@/api/services/authService'
 import { TOKEN_KEY } from '@/utils/constants'
-import { useNoteStore } from '@/stores/notes'
+import { useDiaryStore } from '@/stores/diary'
 import { useTagStore } from '@/stores/tags'
 import { useGoalStore } from '@/stores/goals'
 import { useBillStore } from '@/stores/bills'
@@ -36,7 +36,7 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem(TOKEN_KEY)
     // Drop every cached record so the next account never sees this one's data
     for (const store of [
-      useNoteStore(),
+      useDiaryStore(),
       useTagStore(),
       useGoalStore(),
       useBillStore(),

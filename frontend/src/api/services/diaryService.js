@@ -1,6 +1,6 @@
 import http from '@/api/http'
 
-const resource = '/notes'
+const resource = '/diary-entries'
 
 export default {
   list: (params = {}) => http.get(resource, { params }).then((r) => r.data),

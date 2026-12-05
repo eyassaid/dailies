@@ -12,7 +12,7 @@ const state = reactive({
 
 /**
  * Promise-based replacement for window.confirm():
- *   if (!(await confirm({ title: 'Delete note?', message: '…' }))) return
+ *   if (!(await confirm({ title: 'Delete entry?', message: '…' }))) return
  */
 export function useConfirm() {
   const confirm = (options) =>

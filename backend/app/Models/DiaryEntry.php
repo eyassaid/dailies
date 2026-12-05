@@ -2,23 +2,23 @@
 
 namespace App\Models;
 
-use Database\Factories\NoteFactory;
+use Database\Factories\DiaryEntryFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-class Note extends Model
+class DiaryEntry extends Model
 {
-    /** @use HasFactory<NoteFactory> */
+    /** @use HasFactory<DiaryEntryFactory> */
     use HasFactory;
 
-    protected $fillable = ['title', 'body', 'note_date'];
+    protected $fillable = ['title', 'body', 'entry_date'];
 
     protected function casts(): array
     {
         return [
-            'note_date' => 'date',
+            'entry_date' => 'date',
         ];
     }
 

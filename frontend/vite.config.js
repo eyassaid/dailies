@@ -25,7 +25,7 @@ export default defineConfig({
       manifest: {
         name: 'My Daily',
         short_name: 'My Daily',
-        description: 'Daily notes, tasks, goals and bills — organized in one place.',
+        description: 'Your diary, tasks, goals and bills — organized in one place.',
         id: '/',
         start_url: '/',
         scope: '/',

@@ -10,7 +10,7 @@ const { t } = useI18n()
 const features = [
   { key: 'tasks', icon: ListTodo },
   { key: 'goals', icon: Target },
-  { key: 'notes', icon: NotebookPen },
+  { key: 'diary', icon: NotebookPen },
   { key: 'bills', icon: Receipt },
 ]
 </script>

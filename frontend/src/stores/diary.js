@@ -1,8 +1,8 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
-import noteService from '@/api/services/noteService'
+import diaryService from '@/api/services/diaryService'
 
-export const useNoteStore = defineStore('notes', () => {
+export const useDiaryStore = defineStore('diary', () => {
   // State
   const items = ref([])
   const current = ref(null)
@@ -23,7 +23,7 @@ export const useNoteStore = defineStore('notes', () => {
     loading.value = true
     error.value = null
     try {
-      const res = await noteService.list(params)
+      const res = await diaryService.list(params)
       if (request !== latestRequest) return
       items.value = res.data
       meta.value = res.meta ?? null
@@ -40,7 +40,7 @@ export const useNoteStore = defineStore('notes', () => {
     error.value = null
     current.value = null
     try {
-      const res = await noteService.get(id)
+      const res = await diaryService.get(id)
       current.value = res.data
       return res.data
     } catch (e) {
@@ -52,13 +52,13 @@ export const useNoteStore = defineStore('notes', () => {
   }
 
   async function create(payload) {
-    const res = await noteService.create(payload)
+    const res = await diaryService.create(payload)
     items.value.unshift(res.data)
     return res.data
   }
 
   async function update(id, payload) {
-    const res = await noteService.update(id, payload)
+    const res = await diaryService.update(id, payload)
     const i = items.value.findIndex((n) => n.id === id)
     if (i !== -1) items.value[i] = res.data
     current.value = res.data
@@ -66,7 +66,7 @@ export const useNoteStore = defineStore('notes', () => {
   }
 
   async function remove(id) {
-    await noteService.remove(id)
+    await diaryService.remove(id)
     items.value = items.value.filter((n) => n.id !== id)
     if (meta.value) meta.value.total -= 1
   }

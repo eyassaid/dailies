@@ -4,14 +4,14 @@ namespace App\Providers;
 
 use App\Repositories\Cache\CachedGoalRepository;
 use App\Repositories\Contracts\BillRepositoryInterface;
+use App\Repositories\Contracts\DiaryEntryRepositoryInterface;
 use App\Repositories\Contracts\GoalRepositoryInterface;
-use App\Repositories\Contracts\NoteRepositoryInterface;
 use App\Repositories\Contracts\TagRepositoryInterface;
 use App\Repositories\Contracts\TaskRepositoryInterface;
 use App\Repositories\Contracts\UserRepositoryInterface;
 use App\Repositories\Eloquent\BillRepository;
+use App\Repositories\Eloquent\DiaryEntryRepository;
 use App\Repositories\Eloquent\GoalRepository;
-use App\Repositories\Eloquent\NoteRepository;
 use App\Repositories\Eloquent\TagRepository;
 use App\Repositories\Eloquent\TaskRepository;
 use App\Repositories\Eloquent\UserRepository;
@@ -23,7 +23,7 @@ class RepositoryServiceProvider extends ServiceProvider
     public array $bindings = [
         UserRepositoryInterface::class => UserRepository::class,
         TagRepositoryInterface::class => TagRepository::class,
-        NoteRepositoryInterface::class => NoteRepository::class,
+        DiaryEntryRepositoryInterface::class => DiaryEntryRepository::class,
         BillRepositoryInterface::class => BillRepository::class,
         TaskRepositoryInterface::class => TaskRepository::class,
     ];

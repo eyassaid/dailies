@@ -74,7 +74,7 @@ const saveEdit = async (tag) => {
 }
 
 const handleDelete = async (tag) => {
-  const usage = tag.notes_count ? ` ${t('tags.deleteUsage', tag.notes_count)}` : ''
+  const usage = tag.diary_entries_count ? ` ${t('tags.deleteUsage', tag.diary_entries_count)}` : ''
   const ok = await confirm({
     title: t('tags.deleteTitle', { name: tag.name }),
     message: `${t('tags.deleteMessage')}${usage}`,
@@ -163,7 +163,7 @@ onMounted(() =>
                 <BaseBadge v-else color="brand"><bdi>#{{ tag.name }}</bdi></BaseBadge>
               </td>
               <td class="tabular px-3 py-3 whitespace-nowrap text-slate-600 dark:text-slate-300">
-                {{ t('tags.usedIn', tag.notes_count) }}
+                {{ t('tags.usedIn', tag.diary_entries_count) }}
               </td>
               <td class="py-3 ps-3 pe-5">
                 <div v-if="editingId !== tag.id" class="flex justify-end">

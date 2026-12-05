@@ -4,7 +4,7 @@ import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { ArrowRight, CalendarDays, CircleCheck, NotebookPen, Plus, Receipt, Target } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
-import { useNoteStore } from '@/stores/notes'
+import { useDiaryStore } from '@/stores/diary'
 import { useGoalStore } from '@/stores/goals'
 import { useBillStore } from '@/stores/bills'
 import { firstDayOfMonth, formatDate, formatMoney, formatToday, ltr, today } from '@/utils/formatters'
@@ -19,10 +19,10 @@ import BaseSkeleton from '@/components/common/BaseSkeleton.vue'
 const { user, hasBillAccess } = storeToRefs(useAuthStore())
 const { t } = useI18n()
 
-const noteStore = useNoteStore()
+const diaryStore = useDiaryStore()
 const goalStore = useGoalStore()
 const billStore = useBillStore()
-const { items: notes, total: noteCount, loading: notesLoading, error: notesError } = storeToRefs(noteStore)
+const { items: entries, total: entryCount, loading: entriesLoading, error: entriesError } = storeToRefs(diaryStore)
 const { items: goals, loading: goalsLoading, error: goalsError } = storeToRefs(goalStore)
 const { summary, meta: billMeta, loading: billsLoading, error: billsError } = storeToRefs(billStore)
 
@@ -44,7 +44,7 @@ const billCount = computed(() => billMeta.value?.total ?? 0)
 
 onMounted(() => {
   // Each card shows its own error state from its store; failures here are not fatal
-  noteStore.fetchAll({ per_page: 5 }).catch(() => {})
+  diaryStore.fetchAll({ per_page: 5 }).catch(() => {})
   goalStore.fetchAll({ date: today() }).catch(() => {}) // all frequencies, current period each
   // Bills stay closed until an admin approves the account
   if (hasBillAccess.value) billStore.fetchAll({ from: firstDayOfMonth(), to: today(), per_page: 1 }).catch(() => {})
@@ -56,19 +56,19 @@ onMounted(() => {
     <BasePageHeader :title="greeting" :description="todayLong">
       <template #actions>
         <BaseButton v-if="hasBillAccess" variant="secondary" :to="{ name: 'bills', query: { new: '1' } }" :icon="Receipt">{{ t('dashboard.addBill') }}</BaseButton>
-        <BaseButton :to="{ name: 'note-create' }" :icon="Plus">{{ t('dashboard.writeToday') }}</BaseButton>
+        <BaseButton :to="{ name: 'diary-create' }" :icon="Plus">{{ t('dashboard.writeToday') }}</BaseButton>
       </template>
     </BasePageHeader>
 
     <div class="grid gap-4 sm:grid-cols-3">
       <BaseStatCard
-:label="t('dashboard.dailyNotes')"
-        :value="noteCount"
-        :hint="t('dashboard.allNotes')"
+:label="t('dashboard.diary')"
+        :value="entryCount"
+        :hint="t('dashboard.allEntries')"
         :icon="NotebookPen"
-        :to="{ name: 'notes' }"
-        :loading="notesLoading && !notes.length"
-        :error="notesError?.message"
+        :to="{ name: 'diary' }"
+        :loading="entriesLoading && !entries.length"
+        :error="entriesError?.message"
       />
       <BaseStatCard
 :label="t('dashboard.goalsMet')"
@@ -103,34 +103,34 @@ onMounted(() => {
     </div>
 
     <div class="mt-8 grid gap-6 lg:grid-cols-5">
-      <!-- Recent notes -->
+      <!-- Recent entries -->
       <BaseCard flush class="lg:col-span-3">
         <div class="flex items-center justify-between border-b border-slate-100 dark:border-white/5 px-5 py-4">
-          <h2 class="text-sm font-semibold text-slate-900 dark:text-white">{{ t('dashboard.recentNotes') }}</h2>
-          <RouterLink :to="{ name: 'notes' }" class="inline-flex items-center gap-1 text-sm font-medium text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300">
+          <h2 class="text-sm font-semibold text-slate-900 dark:text-white">{{ t('dashboard.recentEntries') }}</h2>
+          <RouterLink :to="{ name: 'diary' }" class="inline-flex items-center gap-1 text-sm font-medium text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300">
             {{ t('dashboard.viewAll') }} <ArrowRight class="size-4 rtl:-scale-x-100" aria-hidden="true" />
           </RouterLink>
         </div>
-        <BaseSkeleton v-if="notesLoading && !notes.length" variant="row" :count="4" grid-class="divide-y divide-slate-100 dark:divide-white/5" />
-        <p v-else-if="notesError" class="px-5 py-6 text-sm text-rose-600 dark:text-rose-400">{{ notesError.message }}</p>
-        <div v-else-if="!notes.length" class="px-5 py-12 text-center">
-          <p class="text-sm text-slate-500 dark:text-slate-400">{{ t('dashboard.notesEmpty') }}</p>
-          <BaseButton class="mt-4" size="sm" variant="secondary" :to="{ name: 'note-create' }" :icon="Plus">{{ t('dashboard.writeNote') }}</BaseButton>
+        <BaseSkeleton v-if="entriesLoading && !entries.length" variant="row" :count="4" grid-class="divide-y divide-slate-100 dark:divide-white/5" />
+        <p v-else-if="entriesError" class="px-5 py-6 text-sm text-rose-600 dark:text-rose-400">{{ entriesError.message }}</p>
+        <div v-else-if="!entries.length" class="px-5 py-12 text-center">
+          <p class="text-sm text-slate-500 dark:text-slate-400">{{ t('dashboard.entriesEmpty') }}</p>
+          <BaseButton class="mt-4" size="sm" variant="secondary" :to="{ name: 'diary-create' }" :icon="Plus">{{ t('dashboard.writeEntry') }}</BaseButton>
         </div>
         <ul v-else class="divide-y divide-slate-100 dark:divide-white/5">
-          <li v-for="note in notes" :key="note.id">
+          <li v-for="entry in entries" :key="entry.id">
             <RouterLink
-              :to="{ name: 'note-edit', params: { id: note.id } }"
+              :to="{ name: 'diary-edit', params: { id: entry.id } }"
               class="flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-slate-50 dark:hover:bg-white/5"
             >
               <div class="min-w-0 flex-1">
-                <p class="truncate text-sm font-medium text-slate-900 dark:text-white">{{ note.title }}</p>
-                <div v-if="note.tags.length" class="mt-1 flex flex-wrap gap-1">
-                  <bdi v-for="tag in note.tags.slice(0, 3)" :key="tag.id" class="text-xs text-brand-600 dark:text-brand-400">#{{ tag.name }}</bdi>
+                <p class="truncate text-sm font-medium text-slate-900 dark:text-white">{{ entry.title }}</p>
+                <div v-if="entry.tags.length" class="mt-1 flex flex-wrap gap-1">
+                  <bdi v-for="tag in entry.tags.slice(0, 3)" :key="tag.id" class="text-xs text-brand-600 dark:text-brand-400">#{{ tag.name }}</bdi>
                 </div>
               </div>
               <span class="inline-flex shrink-0 items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                <CalendarDays class="size-3.5" aria-hidden="true" /> {{ formatDate(note.note_date) }}
+                <CalendarDays class="size-3.5" aria-hidden="true" /> {{ formatDate(entry.entry_date) }}
               </span>
             </RouterLink>
           </li>

@@ -3,14 +3,14 @@
 namespace App\Providers;
 
 use App\Models\Bill;
+use App\Models\DiaryEntry;
 use App\Models\Goal;
-use App\Models\Note;
 use App\Models\Tag;
 use App\Models\Task;
 use App\Models\User;
 use App\Policies\Bill\BillPolicy;
+use App\Policies\Diary\DiaryEntryPolicy;
 use App\Policies\Goal\GoalPolicy;
-use App\Policies\Note\NotePolicy;
 use App\Policies\Tag\TagPolicy;
 use App\Policies\Task\TaskPolicy;
 use App\Policies\User\UserPolicy;
@@ -33,7 +33,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(Tag::class, TagPolicy::class);
-        Gate::policy(Note::class, NotePolicy::class);
+        Gate::policy(DiaryEntry::class, DiaryEntryPolicy::class);
         Gate::policy(Goal::class, GoalPolicy::class);
         Gate::policy(Bill::class, BillPolicy::class);
         Gate::policy(Task::class, TaskPolicy::class);

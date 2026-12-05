@@ -3,13 +3,13 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { CalendarDays, NotebookPen, Plus, Search, SearchX, X } from 'lucide-vue-next'
-import { useNoteStore } from '@/stores/notes'
+import { useDiaryStore } from '@/stores/diary'
 import { useTagStore } from '@/stores/tags'
 import { useToastStore } from '@/stores/toasts'
 import { useDebouncedFn } from '@/composables/useDebouncedFn'
 import { useConfirm } from '@/composables/useConfirm'
-import NoteCard from '@/components/notes/NoteCard.vue'
-import TagFilter from '@/components/notes/TagFilter.vue'
+import DiaryEntryCard from '@/components/diary/DiaryEntryCard.vue'
+import TagFilter from '@/components/tags/TagFilter.vue'
 import BaseInput from '@/components/common/BaseInput.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseCard from '@/components/common/BaseCard.vue'
@@ -18,12 +18,12 @@ import BasePagination from '@/components/common/BasePagination.vue'
 import BaseSkeleton from '@/components/common/BaseSkeleton.vue'
 import BaseEmptyState from '@/components/common/BaseEmptyState.vue'
 
-const noteStore = useNoteStore()
+const diaryStore = useDiaryStore()
 const tagStore = useTagStore()
 const toast = useToastStore()
 const { confirm } = useConfirm()
 const { t } = useI18n()
-const { items, meta, loading, error, total } = storeToRefs(noteStore)
+const { items, meta, loading, error, total } = storeToRefs(diaryStore)
 const { items: tags } = storeToRefs(tagStore)
 
 // Local filter state
@@ -31,7 +31,7 @@ const filters = reactive({ search: '', tags: [], from: '', to: '' })
 const page = ref(1)
 
 const hasFilters = computed(() => !!(filters.search || filters.tags.length || filters.from || filters.to))
-const summary = computed(() => t(hasFilters.value ? 'notes.summaryFiltered' : 'notes.summary', total.value))
+const summary = computed(() => t(hasFilters.value ? 'diary.summaryFiltered' : 'diary.summary', total.value))
 
 const params = () => ({
   page: page.value,
@@ -42,7 +42,7 @@ const params = () => ({
 })
 
 const load = () =>
-  noteStore.fetchAll(params()).catch(() => {
+  diaryStore.fetchAll(params()).catch(() => {
     // error is exposed through the store's `error` state and rendered below
   })
 
@@ -77,16 +77,16 @@ const toggleTag = (tag) => {
 
 const clearFilters = () => Object.assign(filters, { search: '', tags: [], from: '', to: '' })
 
-const handleDelete = async (note) => {
+const handleDelete = async (entry) => {
   const ok = await confirm({
-    title: t('notes.deleteTitle'),
-    message: t('notes.deleteMessage', { title: note.title }),
-    confirmText: t('notes.delete'),
+    title: t('diary.deleteTitle'),
+    message: t('diary.deleteMessage', { title: entry.title }),
+    confirmText: t('diary.delete'),
   })
   if (!ok) return
   try {
-    await noteStore.remove(note.id)
-    toast.success(t('notes.deleted'))
+    await diaryStore.remove(entry.id)
+    toast.success(t('diary.deleted'))
     tagStore.fetchAll().catch(() => {}) // refresh tag counts; failures show on next load
   } catch (e) {
     toast.error(e.message)
@@ -103,32 +103,32 @@ onMounted(() => {
 
 <template>
   <div>
-    <BasePageHeader :title="t('notes.title')" :description="summary">
+    <BasePageHeader :title="t('diary.title')" :description="summary">
       <template #actions>
-        <BaseButton :to="{ name: 'note-create' }" :icon="Plus">{{ t('notes.new') }}</BaseButton>
+        <BaseButton :to="{ name: 'diary-create' }" :icon="Plus">{{ t('diary.new') }}</BaseButton>
       </template>
     </BasePageHeader>
 
     <BaseCard class="mb-6">
       <div class="grid gap-4 md:grid-cols-[1fr_11rem_11rem]">
         <BaseInput
-          id="note-search"
+          id="entry-search"
           v-model="filters.search"
           type="search"
-:label="t('notes.searchLabel')"
+:label="t('diary.searchLabel')"
           hide-label
-          :placeholder="t('notes.searchPlaceholder')"
+          :placeholder="t('diary.searchPlaceholder')"
           :icon="Search"
         />
-        <BaseInput id="note-from" v-model="filters.from" type="date" :label="t('notes.fromDate')" hide-label :icon="CalendarDays" :title="t('notes.fromDate')" />
+        <BaseInput id="entry-from" v-model="filters.from" type="date" :label="t('diary.fromDate')" hide-label :icon="CalendarDays" :title="t('diary.fromDate')" />
         <BaseInput
-          id="note-to"
+          id="entry-to"
           v-model="filters.to"
           type="date"
-:label="t('notes.toDate')"
+:label="t('diary.toDate')"
           hide-label
           :icon="CalendarDays"
-          :title="t('notes.toDate')"
+          :title="t('diary.toDate')"
           :min="filters.from || undefined"
         />
       </div>
@@ -136,7 +136,7 @@ onMounted(() => {
       <div v-if="tags.length" class="mt-5 border-t border-slate-100 dark:border-white/5 pt-4">
         <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <p class="text-sm font-medium text-slate-700 dark:text-slate-200">
-            {{ t('notes.filterByTags') }} <span class="font-normal text-slate-400 dark:text-slate-500">{{ t('notes.mustHaveAll') }}</span>
+            {{ t('diary.filterByTags') }} <span class="font-normal text-slate-400 dark:text-slate-500">{{ t('diary.mustHaveAll') }}</span>
           </p>
           <button
             v-if="hasFilters"
@@ -144,7 +144,7 @@ onMounted(() => {
             class="inline-flex items-center gap-1 text-sm font-medium text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300"
             @click="clearFilters"
           >
-            <X class="size-3.5" aria-hidden="true" /> {{ t('notes.clearAll') }}
+            <X class="size-3.5" aria-hidden="true" /> {{ t('diary.clearAll') }}
           </button>
         </div>
         <TagFilter v-model="filters.tags" :tags="tags" />
@@ -157,25 +157,25 @@ onMounted(() => {
     <BaseEmptyState
       v-else-if="!items.length && hasFilters"
       :icon="SearchX"
-:title="t('notes.noMatchTitle')"
-      :description="t('notes.noMatchText')"
+:title="t('diary.noMatchTitle')"
+      :description="t('diary.noMatchText')"
     >
-      <BaseButton variant="secondary" @click="clearFilters">{{ t('notes.clearAll') }}</BaseButton>
+      <BaseButton variant="secondary" @click="clearFilters">{{ t('diary.clearAll') }}</BaseButton>
     </BaseEmptyState>
     <BaseEmptyState
       v-else-if="!items.length"
       :icon="NotebookPen"
-:title="t('notes.emptyTitle')"
-      :description="t('notes.emptyText')"
+:title="t('diary.emptyTitle')"
+      :description="t('diary.emptyText')"
     >
-      <BaseButton :to="{ name: 'note-create' }" :icon="Plus">{{ t('notes.writeNote') }}</BaseButton>
+      <BaseButton :to="{ name: 'diary-create' }" :icon="Plus">{{ t('diary.writeEntry') }}</BaseButton>
     </BaseEmptyState>
     <div v-else class="transition-opacity" :class="{ 'pointer-events-none opacity-50': loading }">
       <div class="grid gap-4 md:grid-cols-2">
-        <NoteCard
-          v-for="note in items"
-          :key="note.id"
-          :note="note"
+        <DiaryEntryCard
+          v-for="entry in items"
+          :key="entry.id"
+          :entry="entry"
           :active-tag-ids="filters.tags"
           @tag-click="toggleTag"
           @delete="handleDelete"

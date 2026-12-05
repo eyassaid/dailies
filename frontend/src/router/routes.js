@@ -20,17 +20,17 @@ export default [
     meta: { requiresAuth: true, titleKey: 'nav.dashboard' },
   },
   {
-    path: '/notes',
+    path: '/diary',
     meta: { requiresAuth: true },
     children: [
-      { path: '', name: 'notes', component: () => import('@/views/notes/NoteListView.vue'), meta: { titleKey: 'nav.notes' } },
-      { path: 'new', name: 'note-create', component: () => import('@/views/notes/NoteFormView.vue'), meta: { titleKey: 'pages.newNote' } },
+      { path: '', name: 'diary', component: () => import('@/views/diary/DiaryListView.vue'), meta: { titleKey: 'nav.diary' } },
+      { path: 'new', name: 'diary-create', component: () => import('@/views/diary/DiaryFormView.vue'), meta: { titleKey: 'pages.newEntry' } },
       {
         path: ':id/edit',
-        name: 'note-edit',
-        component: () => import('@/views/notes/NoteFormView.vue'),
+        name: 'diary-edit',
+        component: () => import('@/views/diary/DiaryFormView.vue'),
         props: true,
-        meta: { titleKey: 'pages.editNote' },
+        meta: { titleKey: 'pages.editEntry' },
       },
     ],
   },

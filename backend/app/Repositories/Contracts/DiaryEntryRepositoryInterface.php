@@ -2,26 +2,26 @@
 
 namespace App\Repositories\Contracts;
 
-use App\Models\Note;
+use App\Models\DiaryEntry;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
-interface NoteRepositoryInterface
+interface DiaryEntryRepositoryInterface
 {
     /**
      * @param  array{search?: string, tags?: array<int, int>, from?: string, to?: string}  $filters
      */
     public function paginateForUser(User $user, array $filters = [], int $perPage = 15): LengthAwarePaginator;
 
-    public function create(User $user, array $data): Note;
+    public function create(User $user, array $data): DiaryEntry;
 
-    /** Updates the note and returns it fresh with its tags loaded. */
-    public function update(Note $note, array $data): Note;
+    /** Updates the entry and returns it fresh with its tags loaded. */
+    public function update(DiaryEntry $entry, array $data): DiaryEntry;
 
     /**
      * @param  array<int, int>  $tagIds
      */
-    public function syncTags(Note $note, array $tagIds): Note;
+    public function syncTags(DiaryEntry $entry, array $tagIds): DiaryEntry;
 
-    public function delete(Note $note): void;
+    public function delete(DiaryEntry $entry): void;
 }

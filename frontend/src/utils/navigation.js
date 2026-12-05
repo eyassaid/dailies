@@ -6,7 +6,7 @@ export const NAV_LINKS = {
   dashboard: { name: 'dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard, match: ['dashboard'] },
   summary: { name: 'summary', labelKey: 'nav.summary', icon: ChartColumn, match: ['summary'] },
   tasks: { name: 'tasks', labelKey: 'nav.tasks', icon: ListTodo, match: ['tasks'] },
-  notes: { name: 'notes', labelKey: 'nav.notes', icon: NotebookPen, match: ['notes', 'note-create', 'note-edit'] },
+  diary: { name: 'diary', labelKey: 'nav.diary', icon: NotebookPen, match: ['diary', 'diary-create', 'diary-edit'] },
   goals: { name: 'goals', labelKey: 'nav.goals', icon: Target, match: ['goals'] },
   bills: { name: 'bills', labelKey: 'nav.bills', icon: Receipt, match: ['bills', 'bills-pending'] },
   tags: { name: 'tags', labelKey: 'nav.tags', icon: Tags, match: ['tags'] },
@@ -14,10 +14,10 @@ export const NAV_LINKS = {
 }
 
 /** Sidebar order. */
-export const WORKSPACE_LINKS = ['dashboard', 'summary', 'tasks', 'notes', 'goals', 'bills', 'tags'].map((key) => NAV_LINKS[key])
+export const WORKSPACE_LINKS = ['dashboard', 'summary', 'tasks', 'diary', 'goals', 'bills', 'tags'].map((key) => NAV_LINKS[key])
 export const ADMIN_LINKS = [NAV_LINKS.adminUsers]
 
 /** The four destinations on the mobile bottom bar (everything else is under "More"). */
-export const BOTTOM_LINKS = ['dashboard', 'tasks', 'notes', 'bills'].map((key) => NAV_LINKS[key])
+export const BOTTOM_LINKS = ['dashboard', 'tasks', 'diary', 'bills'].map((key) => NAV_LINKS[key])
 
 export const isLinkActive = (link, routeName) => link.match.includes(routeName)

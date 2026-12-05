@@ -29,8 +29,8 @@ class Tag extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function notes(): BelongsToMany
+    public function diaryEntries(): BelongsToMany
     {
-        return $this->belongsToMany(Note::class);
+        return $this->belongsToMany(DiaryEntry::class);
     }
 }

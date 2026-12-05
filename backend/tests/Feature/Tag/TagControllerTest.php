@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Tag;
 
-use App\Models\Note;
+use App\Models\DiaryEntry;
 use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -27,10 +27,10 @@ class TagControllerTest extends TestCase
         $this->getJson('/api/tags')->assertUnauthorized();
     }
 
-    public function test_user_lists_only_own_tags_with_note_counts(): void
+    public function test_user_lists_only_own_tags_with_entry_counts(): void
     {
         $tag = Tag::factory()->for($this->user)->create(['name' => 'work']);
-        Note::factory()->for($this->user)->create()->tags()->attach($tag);
+        DiaryEntry::factory()->for($this->user)->create()->tags()->attach($tag);
         Tag::factory()->create(['name' => 'someone-else']);
         Passport::actingAs($this->user);
 
@@ -38,7 +38,7 @@ class TagControllerTest extends TestCase
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.name', 'work')
-            ->assertJsonPath('data.0.notes_count', 1);
+            ->assertJsonPath('data.0.diary_entries_count', 1);
     }
 
     public function test_user_can_search_tags(): void
@@ -60,7 +60,7 @@ class TagControllerTest extends TestCase
         $this->postJson('/api/tags', ['name' => '  Side   Project '])
             ->assertCreated()
             ->assertJsonPath('data.name', 'side project')
-            ->assertJsonPath('data.notes_count', 0);
+            ->assertJsonPath('data.diary_entries_count', 0);
 
         $this->assertDatabaseHas('tags', ['user_id' => $this->user->id, 'name' => 'side project']);
     }
@@ -110,18 +110,18 @@ class TagControllerTest extends TestCase
         $this->putJson("/api/tags/{$tag->id}", ['name' => 'mine'])->assertForbidden();
     }
 
-    public function test_deleting_tag_detaches_it_from_notes(): void
+    public function test_deleting_tag_detaches_it_from_entries(): void
     {
         $tag = Tag::factory()->for($this->user)->create();
-        $note = Note::factory()->for($this->user)->create();
-        $note->tags()->attach($tag);
+        $entry = DiaryEntry::factory()->for($this->user)->create();
+        $entry->tags()->attach($tag);
         Passport::actingAs($this->user);
 
         $this->deleteJson("/api/tags/{$tag->id}")->assertNoContent();
 
         $this->assertModelMissing($tag);
-        $this->assertModelExists($note);
-        $this->assertDatabaseMissing('note_tag', ['tag_id' => $tag->id]);
+        $this->assertModelExists($entry);
+        $this->assertDatabaseMissing('diary_entry_tag', ['tag_id' => $tag->id]);
     }
 
     public function test_user_cannot_delete_other_users_tag(): void

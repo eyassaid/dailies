@@ -52,9 +52,9 @@ class User extends Authenticatable implements OAuthenticatable
         return $this->is_admin || $this->bills_approved_at !== null;
     }
 
-    public function notes(): HasMany
+    public function diaryEntries(): HasMany
     {
-        return $this->hasMany(Note::class);
+        return $this->hasMany(DiaryEntry::class);
     }
 
     public function tags(): HasMany

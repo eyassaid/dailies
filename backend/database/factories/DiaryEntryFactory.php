@@ -2,14 +2,14 @@
 
 namespace Database\Factories;
 
-use App\Models\Note;
+use App\Models\DiaryEntry;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<Note>
+ * @extends Factory<DiaryEntry>
  */
-class NoteFactory extends Factory
+class DiaryEntryFactory extends Factory
 {
     public function definition(): array
     {
@@ -17,7 +17,7 @@ class NoteFactory extends Factory
             'user_id' => User::factory(),
             'title' => fake()->sentence(4),
             'body' => fake()->paragraphs(2, true),
-            'note_date' => fake()->dateTimeBetween('-1 month')->format('Y-m-d'),
+            'entry_date' => fake()->dateTimeBetween('-1 month')->format('Y-m-d'),
         ];
     }
 }

@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Requests\Note;
+namespace App\Http\Requests\Diary;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class IndexNoteRequest extends FormRequest
+class IndexDiaryEntryRequest extends FormRequest
 {
     public function authorize(): bool
     {

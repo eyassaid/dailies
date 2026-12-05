@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Requests\Note;
+namespace App\Http\Requests\Diary;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class UpdateNoteRequest extends FormRequest
+class UpdateDiaryEntryRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -16,7 +16,7 @@ class UpdateNoteRequest extends FormRequest
         return [
             'title' => ['sometimes', 'string', 'max:255'],
             'body' => ['sometimes', 'string', 'max:65000'],
-            'note_date' => ['sometimes', 'date'],
+            'entry_date' => ['sometimes', 'date'],
             'tags' => ['sometimes', 'nullable', 'array', 'max:20'],
             'tags.*' => ['string', 'max:50'],
         ];

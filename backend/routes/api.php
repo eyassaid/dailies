@@ -3,8 +3,8 @@
 use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\Auth\AuthController;
 use App\Http\Controllers\Api\Bill\BillController;
+use App\Http\Controllers\Api\Diary\DiaryEntryController;
 use App\Http\Controllers\Api\Goal\GoalController;
-use App\Http\Controllers\Api\Note\NoteController;
 use App\Http\Controllers\Api\Summary\SummaryController;
 use App\Http\Controllers\Api\Tag\TagController;
 use App\Http\Controllers\Api\Task\TaskController;
@@ -22,7 +22,7 @@ Route::prefix('auth')->group(function () {
 
 Route::middleware('auth:api')->group(function () {
     Route::apiResource('tags', TagController::class)->except('show');
-    Route::apiResource('notes', NoteController::class);
+    Route::apiResource('diary-entries', DiaryEntryController::class)->parameters(['diary-entries' => 'entry']);
     Route::apiResource('goals', GoalController::class);
     Route::put('goals/{goal}/progress', [GoalController::class, 'updateProgress'])->name('goals.progress');
     Route::apiResource('bills', BillController::class);

@@ -21,7 +21,7 @@ class TagService
     {
         $tag = $this->repository->create($user, ['name' => Tag::normalizeName($data['name'])]);
 
-        return $tag->setAttribute('notes_count', 0);
+        return $tag->setAttribute('diary_entries_count', 0);
     }
 
     public function update(Tag $tag, array $data): Tag

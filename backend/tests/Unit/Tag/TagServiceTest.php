@@ -53,6 +53,6 @@ class TagServiceTest extends TestCase
         $tag = (new TagService($repository))->create($user, ['name' => '  Big   IDEAS ']);
 
         $this->assertSame('big ideas', $tag->name);
-        $this->assertSame(0, $tag->notes_count);
+        $this->assertSame(0, $tag->diary_entries_count);
     }
 }
