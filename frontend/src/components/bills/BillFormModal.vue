@@ -1,10 +1,11 @@
 <script setup>
 import { computed, onBeforeUnmount, ref } from 'vue'
-import { CircleAlert, HardDrive, ImageUp } from 'lucide-vue-next'
+import { CircleAlert, HardDrive, ImageUp, LoaderCircle, Sparkles } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import { useBillStore } from '@/stores/bills'
 import { useForm } from '@/composables/useForm'
 import { addDays, formatBytes, today } from '@/utils/formatters'
+import { compressImage } from '@/utils/imageCompression'
 import BaseModal from '@/components/common/BaseModal.vue'
 import BaseInput from '@/components/common/BaseInput.vue'
 import BaseTextarea from '@/components/common/BaseTextarea.vue'
@@ -18,7 +19,8 @@ const props = defineProps({
 })
 const emit = defineEmits(['close', 'saved', 'quota-exceeded'])
 
-const MAX_BYTES = 5 * 1024 * 1024
+const MAX_BYTES = 5 * 1024 * 1024 // server limit, checked after shrinking
+const MAX_SOURCE_BYTES = 40 * 1024 * 1024 // bigger originals aren't worth decoding on a phone
 const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp']
 
 const billStore = useBillStore()
@@ -39,6 +41,8 @@ const { fields, errors, message, processing } = form
 const previewUrl = ref(null)
 const fileError = ref('')
 const dragging = ref(false)
+const optimizing = ref(false)
+const savedBytes = ref(null) // { from, to } when the picture was shrunk
 
 // The bill is deleted on its expiration date, so the earliest allowed date is tomorrow
 const minExpiry = addDays(today(), 1)
@@ -54,28 +58,56 @@ const imageError = computed(() => fileError.value || errors.value.image?.[0] || 
 /** Hand over to the storage clean-up, keeping what was typed so far. */
 const askToFreeSpace = (required) => emit('quota-exceeded', { required, draft: { ...fields } })
 
-const setFile = (file) => {
+let pick = 0 // only the latest picked file may finish (picking again while shrinking)
+
+const setFile = async (file) => {
+  const current = ++pick
   fileError.value = ''
+  savedBytes.value = null
   if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
   previewUrl.value = null
   fields.image = null
 
   if (!file) return
-  if (!ACCEPTED.includes(file.type)) {
+  if (!file.type.startsWith('image/')) {
     fileError.value = t('bills.form.wrongType')
     return
   }
-  if (file.size > MAX_BYTES) {
+  if (file.size > MAX_SOURCE_BYTES) {
     fileError.value = t('bills.form.tooLarge')
     return
   }
-  fields.image = file
-  previewUrl.value = URL.createObjectURL(file)
+
+  // Shrink before upload; formats the browser can decode (e.g. iPhone HEIC in Safari) come out as WebP/JPEG
+  let result = file
+  optimizing.value = true
+  try {
+    const shrunk = await compressImage(file)
+    result = shrunk.file
+    if (result !== file) savedBytes.value = { from: shrunk.originalSize, to: result.size }
+  } catch {
+    // The browser couldn't decode it: upload the original if the server accepts that format
+  } finally {
+    if (current === pick) optimizing.value = false
+  }
+  if (current !== pick) return
+
+  if (!ACCEPTED.includes(result.type)) {
+    fileError.value = t('bills.form.wrongType')
+    return
+  }
+  if (result.size > MAX_BYTES) {
+    fileError.value = t('bills.form.tooLarge')
+    return
+  }
+  fields.image = result
+  previewUrl.value = URL.createObjectURL(result)
 }
 
-const onFileChange = (event) => {
-  setFile(event.target.files?.[0] ?? null)
-  if (!fields.image) event.target.value = ''
+const onFileChange = async (event) => {
+  const input = event.target
+  await setFile(input.files?.[0] ?? null)
+  if (!fields.image) input.value = ''
 }
 
 const onDrop = (event) => {
@@ -96,6 +128,7 @@ const save = (values) => {
 }
 
 const handleSubmit = async () => {
+  if (optimizing.value) return
   if (notEnoughRoom.value) {
     askToFreeSpace(fields.image.size)
     return
@@ -135,6 +168,14 @@ const handleSubmit = async () => {
           @dragleave.prevent="dragging = false"
           @drop.prevent="onDrop"
         >
+          <div
+            v-if="optimizing"
+            class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-white/80 dark:bg-slate-900/80 text-sm text-slate-600 dark:text-slate-300"
+            role="status"
+          >
+            <LoaderCircle class="size-5 animate-spin text-brand-600 dark:text-brand-400" aria-hidden="true" />
+            {{ t('bills.form.optimizing') }}
+          </div>
           <template v-if="previewUrl || isEdit">
             <img v-if="previewUrl" :src="previewUrl" :alt="t('bills.form.preview')" class="h-full w-full object-contain" />
             <BillImage v-else :bill="bill" fit="contain" />
@@ -154,7 +195,7 @@ const handleSubmit = async () => {
           <input
             id="bill-image"
             type="file"
-            accept="image/jpeg,image/png,image/webp"
+            accept="image/*"
             class="sr-only"
             @change="onFileChange"
           />
@@ -171,6 +212,10 @@ const handleSubmit = async () => {
           </button>
         </div>
         <p v-else-if="imageError" class="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">{{ imageError }}</p>
+        <p v-else-if="savedBytes" class="mt-1.5 inline-flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400">
+          <Sparkles class="size-3.5 shrink-0" aria-hidden="true" />
+          {{ t('bills.form.shrunk', { from: formatBytes(savedBytes.from), to: formatBytes(savedBytes.to) }) }}
+        </p>
         <p v-else-if="isEdit" class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">{{ t('bills.form.keepCurrent') }}</p>
       </div>
 
@@ -192,7 +237,7 @@ const handleSubmit = async () => {
     </form>
     <template #footer>
       <BaseButton variant="secondary" @click="emit('close')">{{ t('common.cancel') }}</BaseButton>
-      <BaseButton type="submit" form="bill-form" :loading="processing">{{ isEdit ? t('common.saveChanges') : t('bills.form.save') }}</BaseButton>
+      <BaseButton type="submit" form="bill-form" :loading="processing" :disabled="optimizing">{{ isEdit ? t('common.saveChanges') : t('bills.form.save') }}</BaseButton>
     </template>
   </BaseModal>
 </template>
