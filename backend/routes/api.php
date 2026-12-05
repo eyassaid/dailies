@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\Auth\AuthController;
 use App\Http\Controllers\Api\Bill\BillController;
 use App\Http\Controllers\Api\Goal\GoalController;
@@ -28,4 +29,9 @@ Route::middleware('auth:api')->group(function () {
     Route::apiResource('tasks', TaskController::class)->except('show');
     Route::get('summary', [SummaryController::class, 'show'])->name('summary.show');
     Route::get('bills/{bill}/image', [BillController::class, 'image'])->name('bills.image');
+
+    // Admin: approve accounts for bills and change their storage limits
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::apiResource('users', AdminUserController::class)->only(['index', 'update']);
+    });
 });

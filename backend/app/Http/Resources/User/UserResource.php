@@ -13,6 +13,9 @@ class UserResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
+            'is_admin' => $this->is_admin,
+            'bills_approved' => $this->hasBillAccess(),
+            'storage_quota' => $this->storage_quota,
             'created_at' => $this->created_at?->toISOString(),
         ];
     }

@@ -8,6 +8,7 @@ import { useGoalStore } from '@/stores/goals'
 import { useBillStore } from '@/stores/bills'
 import { useTaskStore } from '@/stores/tasks'
 import { useSummaryStore } from '@/stores/summary'
+import { useAdminUserStore } from '@/stores/adminUsers'
 
 export const useAuthStore = defineStore('auth', () => {
   // State
@@ -18,6 +19,9 @@ export const useAuthStore = defineStore('auth', () => {
 
   // Getters
   const isAuthenticated = computed(() => !!token.value)
+  const isAdmin = computed(() => !!user.value?.is_admin)
+  // New accounts wait for an admin before they can use bills
+  const hasBillAccess = computed(() => !!user.value?.bills_approved)
 
   // Actions
   function setSession(res) {
@@ -31,7 +35,15 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = null
     localStorage.removeItem(TOKEN_KEY)
     // Drop every cached record so the next account never sees this one's data
-    for (const store of [useNoteStore(), useTagStore(), useGoalStore(), useBillStore(), useTaskStore(), useSummaryStore()]) {
+    for (const store of [
+      useNoteStore(),
+      useTagStore(),
+      useGoalStore(),
+      useBillStore(),
+      useTaskStore(),
+      useSummaryStore(),
+      useAdminUserStore(),
+    ]) {
       store.$reset()
     }
   }
@@ -68,6 +80,13 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = res.data
   }
 
+  /** Reload the account from the API (e.g. to see whether an admin has approved it since). */
+  async function refreshUser() {
+    if (!token.value) return
+    const res = await authService.me()
+    user.value = res.data
+  }
+
   async function logout() {
     try {
       await authService.logout()
@@ -82,5 +101,5 @@ export const useAuthStore = defineStore('auth', () => {
     error.value = null
   }
 
-  return { user, token, loading, error, isAuthenticated, login, register, fetchUser, logout, $reset }
+  return { user, token, loading, error, isAuthenticated, isAdmin, hasBillAccess, login, register, fetchUser, refreshUser, logout, $reset }
 })

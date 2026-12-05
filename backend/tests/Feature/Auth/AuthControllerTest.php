@@ -29,7 +29,11 @@ class AuthControllerTest extends TestCase
         ])
             ->assertCreated()
             ->assertJsonStructure(['data' => ['id', 'name', 'email', 'created_at'], 'token'])
-            ->assertJsonPath('data.email', 'sara@example.com');
+            ->assertJsonPath('data.email', 'sara@example.com')
+            // New accounts wait for an admin before they can use bills
+            ->assertJsonPath('data.bills_approved', false)
+            ->assertJsonPath('data.is_admin', false)
+            ->assertJsonPath('data.storage_quota', 50 * 1024 * 1024);
 
         $this->assertDatabaseHas('users', ['email' => 'sara@example.com']);
     }

@@ -47,6 +47,8 @@ http.interceptors.response.use(
       status: status ?? 0,
       message: messageFor(status, error.response?.data),
       errors: error.response?.data?.errors ?? {}, // Laravel 422 field errors
+      code: error.response?.data?.code ?? null, // machine-readable reason, e.g. 'storage_quota_exceeded'
+      data: error.response?.data ?? null, // extra details that come with some errors (e.g. storage usage)
     })
   },
 )

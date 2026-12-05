@@ -16,7 +16,7 @@ import BaseStatCard from '@/components/common/BaseStatCard.vue'
 import BaseBadge from '@/components/common/BaseBadge.vue'
 import BaseSkeleton from '@/components/common/BaseSkeleton.vue'
 
-const { user } = storeToRefs(useAuthStore())
+const { user, hasBillAccess } = storeToRefs(useAuthStore())
 const { t } = useI18n()
 
 const noteStore = useNoteStore()
@@ -46,7 +46,8 @@ onMounted(() => {
   // Each card shows its own error state from its store; failures here are not fatal
   noteStore.fetchAll({ per_page: 5 }).catch(() => {})
   goalStore.fetchAll({ date: today() }).catch(() => {}) // all frequencies, current period each
-  billStore.fetchAll({ from: firstDayOfMonth(), to: today(), per_page: 1 }).catch(() => {})
+  // Bills stay closed until an admin approves the account
+  if (hasBillAccess.value) billStore.fetchAll({ from: firstDayOfMonth(), to: today(), per_page: 1 }).catch(() => {})
 })
 </script>
 
@@ -54,7 +55,7 @@ onMounted(() => {
   <div>
     <BasePageHeader :title="greeting" :description="todayLong">
       <template #actions>
-        <BaseButton variant="secondary" :to="{ name: 'bills', query: { new: '1' } }" :icon="Receipt">{{ t('dashboard.addBill') }}</BaseButton>
+        <BaseButton v-if="hasBillAccess" variant="secondary" :to="{ name: 'bills', query: { new: '1' } }" :icon="Receipt">{{ t('dashboard.addBill') }}</BaseButton>
         <BaseButton :to="{ name: 'note-create' }" :icon="Plus">{{ t('dashboard.writeToday') }}</BaseButton>
       </template>
     </BasePageHeader>
@@ -80,7 +81,17 @@ onMounted(() => {
         :error="goalsError?.message"
       />
       <BaseStatCard
-:label="t('dashboard.paidThisMonth')"
+        v-if="!hasBillAccess"
+        :label="t('dashboard.paidThisMonth')"
+        :value="t('common.noValue')"
+        :hint="t('bills.pending.short')"
+        :icon="Receipt"
+        tone="amber"
+        :to="{ name: 'bills-pending' }"
+      />
+      <BaseStatCard
+        v-else
+        :label="t('dashboard.paidThisMonth')"
         :value="formatMoney(summary.total_amount)"
         :hint="t('dashboard.billsSince', { date: formatDate(firstDayOfMonth()) }, billCount)"
         :icon="Receipt"

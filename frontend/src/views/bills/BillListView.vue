@@ -13,6 +13,8 @@ import BillCard from '@/components/bills/BillCard.vue'
 import BillTable from '@/components/bills/BillTable.vue'
 import BillFormModal from '@/components/bills/BillFormModal.vue'
 import BillImage from '@/components/bills/BillImage.vue'
+import BillStorageMeter from '@/components/bills/BillStorageMeter.vue'
+import BillStorageFullModal from '@/components/bills/BillStorageFullModal.vue'
 import BaseModal from '@/components/common/BaseModal.vue'
 import BaseInput from '@/components/common/BaseInput.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
@@ -47,6 +49,11 @@ const view = ref('grid')
 const formOpen = ref(false)
 const editing = ref(null)
 const viewing = ref(null)
+const storageDialog = ref(null) // { required } bytes the pending upload needs
+const draft = ref(null) // form fields kept while the user frees up storage
+
+const storage = computed(() => summary.value.storage)
+const storageFull = computed(() => !!storage.value && storage.value.used >= storage.value.quota)
 
 const hasFilters = computed(() => !!(filters.search || filters.from || filters.to))
 const count = computed(() => meta.value?.total ?? items.value.length)
@@ -89,18 +96,52 @@ const changePage = (value) => {
 
 const openCreate = () => {
   editing.value = null
+  draft.value = null
+  // No room for another picture: offer to free up space first
+  if (storageFull.value) {
+    storageDialog.value = { required: 0 }
+    return
+  }
   formOpen.value = true
 }
 
 const openEdit = (bill) => {
   editing.value = bill
+  draft.value = null
   formOpen.value = true
+}
+
+const closeForm = () => {
+  formOpen.value = false
+  draft.value = null
 }
 
 const onSaved = () => {
   toast.success(editing.value ? t('bills.updated') : t('bills.saved'))
+  closeForm()
+  load() // refresh the list order, the total and the storage usage
+}
+
+// The picture didn't fit: keep the form's fields and let the user delete or download pictures
+const onQuotaExceeded = ({ required, draft: fields }) => {
+  draft.value = fields
   formOpen.value = false
-  load() // refresh the list order and the total
+  storageDialog.value = { required }
+}
+
+const openStorage = () => {
+  draft.value = null
+  storageDialog.value = { required: 0 }
+}
+
+const closeStorage = () => {
+  storageDialog.value = null
+  draft.value = null
+}
+
+const continueDraft = () => {
+  storageDialog.value = null
+  formOpen.value = true
 }
 
 const handleDelete = async (bill) => {
@@ -138,7 +179,7 @@ onMounted(() => {
       </template>
     </BasePageHeader>
 
-    <div class="mb-6 grid gap-4 sm:grid-cols-2">
+    <div class="mb-6 grid gap-4 sm:grid-cols-3">
       <BaseStatCard
         :label="hasFilters ? t('bills.totalFiltered') : t('bills.totalSpent')"
         :value="formatMoney(summary.total_amount)"
@@ -152,6 +193,7 @@ onMounted(() => {
         :icon="FileText"
         :loading="firstLoad"
       />
+      <BillStorageMeter :storage="storage" :loading="firstLoad" @manage="openStorage" />
     </div>
 
     <BaseCard class="mb-6">
@@ -221,7 +263,24 @@ onMounted(() => {
       <BasePagination :meta="meta" @change="changePage" />
     </div>
 
-    <BillFormModal v-if="formOpen" :bill="editing" @close="formOpen = false" @saved="onSaved" />
+    <BillFormModal
+      v-if="formOpen"
+      :bill="editing"
+      :draft="draft"
+      :storage="storage"
+      @close="closeForm"
+      @saved="onSaved"
+      @quota-exceeded="onQuotaExceeded"
+    />
+
+    <BillStorageFullModal
+      v-if="storageDialog"
+      :required="storageDialog.required"
+      :has-draft="!!draft"
+      @close="closeStorage"
+      @changed="load"
+      @continue="continueDraft"
+    />
 
     <BaseModal
       v-if="viewing"

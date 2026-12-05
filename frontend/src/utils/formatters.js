@@ -61,3 +61,21 @@ export function firstDayOfMonth() {
   const now = new Date()
   return new Date(now.getFullYear(), now.getMonth(), 1).toLocaleDateString('en-CA')
 }
+
+const BYTE_UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte']
+
+/** File size in the UI language, 1024-based like the API (e.g. "4.2 MB"). */
+export function formatBytes(bytes) {
+  let value = Math.max(0, Number(bytes ?? 0))
+  let unit = 0
+  while (value >= 1024 && unit < BYTE_UNITS.length - 1) {
+    value /= 1024
+    unit++
+  }
+  return value.toLocaleString(intlLocale(), {
+    style: 'unit',
+    unit: BYTE_UNITS[unit],
+    unitDisplay: 'short',
+    maximumFractionDigits: unit === 0 ? 0 : 1,
+  })
+}

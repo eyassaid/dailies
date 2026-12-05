@@ -10,8 +10,11 @@ use Illuminate\Support\LazyCollection;
 
 interface BillRepositoryInterface
 {
+    /** latest: newest payment first; largest: biggest picture first (to free up storage). */
+    public const SORTS = ['latest', 'largest'];
+
     /**
-     * @param  array{search?: string, from?: string, to?: string}  $filters
+     * @param  array{search?: string, from?: string, to?: string, sort?: string}  $filters
      */
     public function paginateForUser(User $user, array $filters = [], int $perPage = 12): LengthAwarePaginator;
 
@@ -21,6 +24,9 @@ interface BillRepositoryInterface
      * @param  array{search?: string, from?: string, to?: string}  $filters
      */
     public function totalAmountForUser(User $user, array $filters = []): string;
+
+    /** Bytes of bill pictures the user currently stores. */
+    public function storageUsedBy(User $user): int;
 
     public function create(User $user, array $data): Bill;
 

@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { ChartColumn, LayoutDashboard, ListTodo, LogOut, NotebookPen, Receipt, Tags, Target } from 'lucide-vue-next'
+import { ChartColumn, LayoutDashboard, ListTodo, LogOut, NotebookPen, Receipt, Tags, Target, Users } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 import AppLogo from '@/components/common/AppLogo.vue'
 import ThemeToggle from '@/components/layout/ThemeToggle.vue'
@@ -14,7 +14,7 @@ const emit = defineEmits(['navigate'])
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
-const { user } = storeToRefs(authStore)
+const { user, isAdmin } = storeToRefs(authStore)
 const { t } = useI18n()
 
 const links = [
@@ -23,9 +23,16 @@ const links = [
   { name: 'tasks', labelKey: 'nav.tasks', icon: ListTodo, match: ['tasks'] },
   { name: 'notes', labelKey: 'nav.notes', icon: NotebookPen, match: ['notes', 'note-create', 'note-edit'] },
   { name: 'goals', labelKey: 'nav.goals', icon: Target, match: ['goals'] },
-  { name: 'bills', labelKey: 'nav.bills', icon: Receipt, match: ['bills'] },
+  { name: 'bills', labelKey: 'nav.bills', icon: Receipt, match: ['bills', 'bills-pending'] },
   { name: 'tags', labelKey: 'nav.tags', icon: Tags, match: ['tags'] },
 ]
+
+const adminLinks = [{ name: 'admin-users', labelKey: 'nav.users', icon: Users, match: ['admin-users'] }]
+
+const sections = computed(() => [
+  { key: 'workspace', labelKey: 'nav.workspace', links },
+  ...(isAdmin.value ? [{ key: 'admin', labelKey: 'nav.admin', links: adminLinks }] : []),
+])
 
 const isActive = (link) => link.match.includes(route.name)
 
@@ -53,9 +60,10 @@ const handleLogout = async () => {
     </div>
 
     <nav class="flex-1 overflow-y-auto px-3 py-4" :aria-label="t('nav.main')">
-      <p class="mb-2 px-3 text-xs font-semibold tracking-wider text-slate-400 dark:text-slate-500 uppercase">{{ t('nav.workspace') }}</p>
+      <template v-for="(section, index) in sections" :key="section.key">
+      <p class="mb-2 px-3 text-xs font-semibold tracking-wider text-slate-400 dark:text-slate-500 uppercase" :class="{ 'mt-6': index > 0 }">{{ t(section.labelKey) }}</p>
       <ul class="space-y-1">
-        <li v-for="link in links" :key="link.name">
+        <li v-for="link in section.links" :key="link.name">
           <RouterLink
             :to="{ name: link.name }"
             class="group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors"
@@ -73,6 +81,7 @@ const handleLogout = async () => {
           </RouterLink>
         </li>
       </ul>
+      </template>
     </nav>
 
     <div class="border-t border-slate-200 dark:border-white/10 p-3">

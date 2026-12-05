@@ -61,6 +61,89 @@ class BillControllerTest extends TestCase
         $this->assertStringStartsWith("bills/{$this->user->id}/", $bill->image_path);
     }
 
+    public function test_upload_records_picture_size_and_index_reports_storage_usage(): void
+    {
+        Passport::actingAs($this->user);
+
+        $this->post('/api/bills', [
+            'title' => 'Electricity',
+            'amount' => '84.50',
+            'paid_on' => '2026-12-01',
+            'image' => UploadedFile::fake()->create('receipt.jpg', 300, 'image/jpeg'), // 300 KB
+        ], ['Accept' => 'application/json'])
+            ->assertCreated()
+            ->assertJsonPath('data.image_size', 300 * 1024);
+
+        $this->getJson('/api/bills')
+            ->assertOk()
+            ->assertJsonPath('summary.storage.used', 300 * 1024)
+            ->assertJsonPath('summary.storage.quota', 50 * 1024 * 1024);
+    }
+
+    public function test_upload_over_the_storage_quota_is_rejected(): void
+    {
+        $this->user->update(['storage_quota' => 1024 * 1024]); // 1 MB
+        Bill::factory()->for($this->user)->create(['image_size' => 900 * 1024]);
+        Passport::actingAs($this->user);
+
+        $this->post('/api/bills', [
+            'title' => 'Too big',
+            'amount' => '1.00',
+            'paid_on' => '2026-12-01',
+            'image' => UploadedFile::fake()->create('big.jpg', 200, 'image/jpeg'),
+        ], ['Accept' => 'application/json'])
+            ->assertUnprocessable()
+            ->assertJsonPath('code', 'storage_quota_exceeded')
+            ->assertJsonPath('storage.used', 900 * 1024)
+            ->assertJsonPath('storage.quota', 1024 * 1024)
+            ->assertJsonValidationErrors(['image']);
+
+        $this->assertDatabaseMissing('bills', ['title' => 'Too big']);
+        $this->assertSame([], Storage::disk(BillService::DISK)->allFiles());
+    }
+
+    public function test_index_can_sort_by_largest_picture(): void
+    {
+        Bill::factory()->for($this->user)->create(['title' => 'Small', 'image_size' => 10]);
+        Bill::factory()->for($this->user)->create(['title' => 'Large', 'image_size' => 9000]);
+        Bill::factory()->for($this->user)->create(['title' => 'Medium', 'image_size' => 500]);
+        Passport::actingAs($this->user);
+
+        $this->getJson('/api/bills?sort=largest')
+            ->assertOk()
+            ->assertJsonPath('data.0.title', 'Large')
+            ->assertJsonPath('data.1.title', 'Medium')
+            ->assertJsonPath('data.2.title', 'Small');
+
+        $this->getJson('/api/bills?sort=random')->assertUnprocessable()->assertJsonValidationErrors(['sort']);
+    }
+
+    public function test_user_waiting_for_approval_cannot_use_bills(): void
+    {
+        $pending = User::factory()->pending()->create();
+        $bill = $this->billWithImage($pending);
+        Passport::actingAs($pending);
+
+        $this->getJson('/api/bills')->assertForbidden();
+        $this->getJson("/api/bills/{$bill->id}")->assertForbidden();
+        $this->getJson("/api/bills/{$bill->id}/image")->assertForbidden();
+        $this->putJson("/api/bills/{$bill->id}", ['title' => 'x'])->assertForbidden();
+        $this->deleteJson("/api/bills/{$bill->id}")->assertForbidden();
+        $this->post('/api/bills', [
+            'title' => 'Electricity',
+            'amount' => '84.50',
+            'paid_on' => '2026-12-01',
+            'image' => UploadedFile::fake()->image('receipt.jpg'),
+        ], ['Accept' => 'application/json'])->assertForbidden();
+    }
+
+    public function test_admin_can_use_bills_without_approval(): void
+    {
+        Passport::actingAs(User::factory()->admin()->pending()->create());
+
+        $this->getJson('/api/bills')->assertOk();
+    }
+
     public function test_create_bill_validates_input_and_requires_an_image(): void
     {
         Passport::actingAs($this->user);

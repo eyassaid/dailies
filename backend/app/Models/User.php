@@ -13,12 +13,22 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Passport\Contracts\OAuthenticatable;
 use Laravel\Passport\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password'])]
+// is_admin is deliberately not fillable: it is only granted by the users:make-admin command
+#[Fillable(['name', 'email', 'password', 'bills_approved_at', 'storage_quota'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements OAuthenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
+
+    /** Default storage for bill pictures: 50 MB. */
+    public const DEFAULT_STORAGE_QUOTA = 50 * 1024 * 1024;
+
+    /** Mirrors the column defaults, so a freshly created user has them without a reload. */
+    protected $attributes = [
+        'is_admin' => false,
+        'storage_quota' => self::DEFAULT_STORAGE_QUOTA,
+    ];
 
     /**
      * Get the attributes that should be cast.
@@ -30,7 +40,16 @@ class User extends Authenticatable implements OAuthenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_admin' => 'boolean',
+            'bills_approved_at' => 'datetime',
+            'storage_quota' => 'integer',
         ];
+    }
+
+    /** Admins always can; everyone else needs an admin's approval. */
+    public function hasBillAccess(): bool
+    {
+        return $this->is_admin || $this->bills_approved_at !== null;
     }
 
     public function notes(): HasMany

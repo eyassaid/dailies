@@ -1,5 +1,7 @@
 {
     "(and :count more error)": "(وخطأ آخر)",
     "(and :count more errors)": "(و:count أخطاء أخرى)",
-    "Not found.": "غير موجود."
+    "Not found.": "غير موجود.",
+    "Your account is waiting for an administrator to approve access to bills.": "حسابك بانتظار موافقة المسؤول على الوصول إلى الفواتير.",
+    "Your bill storage is full (:used of :quota used). Delete or download some pictures to free up space.": "مساحة تخزين الفواتير ممتلئة (تم استخدام :used من :quota). احذف بعض الصور أو نزّلها لتحرير مساحة."
 }

@@ -1,10 +1,10 @@
 <script setup>
 import { computed, onBeforeUnmount, ref } from 'vue'
-import { CircleAlert, ImageUp } from 'lucide-vue-next'
+import { CircleAlert, HardDrive, ImageUp } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import { useBillStore } from '@/stores/bills'
 import { useForm } from '@/composables/useForm'
-import { addDays, today } from '@/utils/formatters'
+import { addDays, formatBytes, today } from '@/utils/formatters'
 import BaseModal from '@/components/common/BaseModal.vue'
 import BaseInput from '@/components/common/BaseInput.vue'
 import BaseTextarea from '@/components/common/BaseTextarea.vue'
@@ -13,8 +13,10 @@ import BillImage from '@/components/bills/BillImage.vue'
 
 const props = defineProps({
   bill: { type: Object, default: null }, // null = create
+  draft: { type: Object, default: null }, // fields kept while the user freed up storage
+  storage: { type: Object, default: null }, // { used, quota } in bytes
 })
-const emit = defineEmits(['close', 'saved'])
+const emit = defineEmits(['close', 'saved', 'quota-exceeded'])
 
 const MAX_BYTES = 5 * 1024 * 1024
 const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp']
@@ -24,11 +26,11 @@ const { t } = useI18n()
 const isEdit = computed(() => !!props.bill)
 
 const form = useForm({
-  title: props.bill?.title ?? '',
-  amount: props.bill?.amount ?? '',
-  paid_on: props.bill?.paid_on ?? today(),
-  expires_on: props.bill?.expires_on ?? '',
-  notes: props.bill?.notes ?? '',
+  title: props.draft?.title ?? props.bill?.title ?? '',
+  amount: props.draft?.amount ?? props.bill?.amount ?? '',
+  paid_on: props.draft?.paid_on ?? props.bill?.paid_on ?? today(),
+  expires_on: props.draft?.expires_on ?? props.bill?.expires_on ?? '',
+  notes: props.draft?.notes ?? props.bill?.notes ?? '',
   image: null,
 })
 const { fields, errors, message, processing } = form
@@ -41,7 +43,16 @@ const dragging = ref(false)
 // The bill is deleted on its expiration date, so the earliest allowed date is tomorrow
 const minExpiry = addDays(today(), 1)
 
+// Space left for this picture (replacing a picture frees the old one)
+const room = computed(() =>
+  props.storage ? Math.max(0, props.storage.quota - props.storage.used + (props.bill?.image_size ?? 0)) : Infinity,
+)
+const notEnoughRoom = computed(() => !!fields.image && fields.image.size > room.value)
+
 const imageError = computed(() => fileError.value || errors.value.image?.[0] || '')
+
+/** Hand over to the storage clean-up, keeping what was typed so far. */
+const askToFreeSpace = (required) => emit('quota-exceeded', { required, draft: { ...fields } })
 
 const setFile = (file) => {
   fileError.value = ''
@@ -72,6 +83,8 @@ const onDrop = (event) => {
   setFile(event.dataTransfer.files?.[0] ?? null)
 }
 
+if (props.draft?.image) setFile(props.draft.image)
+
 onBeforeUnmount(() => {
   if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
 })
@@ -83,11 +96,16 @@ const save = (values) => {
 }
 
 const handleSubmit = async () => {
+  if (notEnoughRoom.value) {
+    askToFreeSpace(fields.image.size)
+    return
+  }
   try {
     const bill = await form.submit(save)
     emit('saved', bill)
-  } catch {
-    // 422 field errors and other messages are rendered from useForm state
+  } catch (e) {
+    if (e.code === 'storage_quota_exceeded') askToFreeSpace(e.data?.storage?.required ?? fields.image?.size ?? 0)
+    // other 422 field errors and messages are rendered from useForm state
   }
 }
 </script>
@@ -141,7 +159,18 @@ const handleSubmit = async () => {
             @change="onFileChange"
           />
         </label>
-        <p v-if="imageError" class="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">{{ imageError }}</p>
+        <div
+          v-if="notEnoughRoom"
+          class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-rose-50 dark:bg-rose-500/10 p-3 text-xs text-rose-700 dark:text-rose-300 ring-1 ring-rose-200 dark:ring-rose-400/30"
+          role="alert"
+        >
+          <HardDrive class="size-4 shrink-0" aria-hidden="true" />
+          <span class="flex-1">{{ t('bills.storage.notEnough', { size: formatBytes(fields.image.size), free: formatBytes(room) }) }}</span>
+          <button type="button" class="font-semibold underline-offset-2 hover:underline" @click="askToFreeSpace(fields.image.size)">
+            {{ t('bills.storage.freeUp') }}
+          </button>
+        </div>
+        <p v-else-if="imageError" class="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">{{ imageError }}</p>
         <p v-else-if="isEdit" class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">{{ t('bills.form.keepCurrent') }}</p>
       </div>
 

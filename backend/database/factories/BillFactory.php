@@ -21,6 +21,7 @@ class BillFactory extends Factory
             'expires_on' => null,
             'notes' => null,
             'image_path' => 'bills/'.fake()->uuid().'.jpg',
+            'image_size' => fake()->numberBetween(50_000, 500_000),
         ];
     }
 }

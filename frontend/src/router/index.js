@@ -25,6 +25,17 @@ router.beforeEach(async (to) => {
   if (to.meta.guestOnly && auth.isAuthenticated) {
     return { name: 'dashboard' }
   }
+  if (!auth.user) return // user couldn't be loaded; the http interceptor handles an expired session
+
+  if (to.meta.requiresAdmin && !auth.isAdmin) {
+    return { name: 'dashboard' }
+  }
+  if (to.meta.requiresBillAccess && !auth.hasBillAccess) {
+    return { name: 'bills-pending' }
+  }
+  if (to.name === 'bills-pending' && auth.hasBillAccess) {
+    return { name: 'bills' }
+  }
 })
 
 export default router

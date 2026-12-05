@@ -63,7 +63,19 @@ export default [
     name: 'bills',
     component: () => import('@/views/bills/BillListView.vue'),
     props: (route) => ({ openNew: route.query.new === '1' }),
+    meta: { requiresAuth: true, requiresBillAccess: true, titleKey: 'nav.bills' },
+  },
+  {
+    path: '/bills/pending',
+    name: 'bills-pending',
+    component: () => import('@/views/bills/BillsPendingView.vue'),
     meta: { requiresAuth: true, titleKey: 'nav.bills' },
+  },
+  {
+    path: '/admin/users',
+    name: 'admin-users',
+    component: () => import('@/views/admin/AdminUserListView.vue'),
+    meta: { requiresAuth: true, requiresAdmin: true, titleKey: 'nav.users' },
   },
   {
     path: '/:pathMatch(.*)*',

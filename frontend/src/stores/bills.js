@@ -1,12 +1,14 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import billService from '@/api/services/billService'
+import { fileNameFor, saveBlob } from '@/utils/download'
 
 export const useBillStore = defineStore('bills', () => {
   // State
   const items = ref([])
   const meta = ref(null)
-  const summary = ref({ total_amount: '0.00' })
+  // storage: { used, quota } in bytes for the user's bill pictures
+  const summary = ref({ total_amount: '0.00', storage: null })
   const loading = ref(false)
   const error = ref(null)
 
@@ -27,13 +29,25 @@ export const useBillStore = defineStore('bills', () => {
       if (request !== latestRequest) return
       items.value = res.data
       meta.value = res.meta ?? null
-      summary.value = res.summary ?? { total_amount: '0.00' }
+      summary.value = { total_amount: '0.00', storage: null, ...res.summary }
     } catch (e) {
       if (request === latestRequest) error.value = e
       throw e
     } finally {
       if (request === latestRequest) loading.value = false
     }
+  }
+
+  /** Bills with the biggest pictures first, for freeing up storage (doesn't touch the list state). */
+  async function fetchLargest(perPage = 50) {
+    const res = await billService.list({ sort: 'largest', per_page: perPage })
+    return res.data
+  }
+
+  /** Download a bill's picture to the device. */
+  async function downloadImage(bill) {
+    const blob = await billService.image(bill.id)
+    saveBlob(blob, fileNameFor(bill.title, blob.type, `bill-${bill.id}`))
   }
 
   async function create(payload) {
@@ -49,8 +63,13 @@ export const useBillStore = defineStore('bills', () => {
     return res.data
   }
 
-  async function remove(id) {
+  /** imageSize: bytes freed, for bills that aren't in the current list (e.g. the storage clean-up). */
+  async function remove(id, imageSize = null) {
+    const freed = imageSize ?? items.value.find((b) => b.id === id)?.image_size ?? 0
     await billService.remove(id)
+    if (summary.value.storage) {
+      summary.value.storage = { ...summary.value.storage, used: Math.max(0, summary.value.storage.used - freed) }
+    }
     items.value = items.value.filter((b) => b.id !== id)
     if (meta.value) meta.value.total -= 1
     revokeImage(id)
@@ -78,10 +97,10 @@ export const useBillStore = defineStore('bills', () => {
     imageUrls.clear()
     items.value = []
     meta.value = null
-    summary.value = { total_amount: '0.00' }
+    summary.value = { total_amount: '0.00', storage: null }
     loading.value = false
     error.value = null
   }
 
-  return { items, meta, summary, loading, error, fetchAll, create, update, remove, fetchImageUrl, $reset }
+  return { items, meta, summary, loading, error, fetchAll, fetchLargest, downloadImage, create, update, remove, fetchImageUrl, $reset }
 })

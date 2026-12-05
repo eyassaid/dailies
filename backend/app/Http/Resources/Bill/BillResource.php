@@ -16,6 +16,7 @@ class BillResource extends JsonResource
             'paid_on' => $this->paid_on?->toDateString(),
             'expires_on' => $this->expires_on?->toDateString(),
             'notes' => $this->notes,
+            'image_size' => $this->image_size,
             'image_version' => $this->updated_at?->timestamp, // lets the client cache-bust a replaced image
             'created_at' => $this->created_at?->toISOString(),
         ];

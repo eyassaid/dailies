@@ -14,8 +14,15 @@ class BillRepository implements BillRepositoryInterface
 {
     public function paginateForUser(User $user, array $filters = [], int $perPage = 12): LengthAwarePaginator
     {
-        return $this->filtered($user, $filters)
-            ->orderByDesc('paid_on')
+        $query = $this->filtered($user, $filters);
+
+        if (($filters['sort'] ?? 'latest') === 'largest') {
+            $query->orderByDesc('image_size');
+        } else {
+            $query->orderByDesc('paid_on');
+        }
+
+        return $query
             ->orderByDesc('id')
             ->paginate($perPage)
             ->withQueryString();
@@ -24,6 +31,11 @@ class BillRepository implements BillRepositoryInterface
     public function totalAmountForUser(User $user, array $filters = []): string
     {
         return number_format((float) $this->filtered($user, $filters)->sum('amount'), 2, '.', '');
+    }
+
+    public function storageUsedBy(User $user): int
+    {
+        return (int) Bill::query()->whereBelongsTo($user)->sum('image_size');
     }
 
     public function create(User $user, array $data): Bill

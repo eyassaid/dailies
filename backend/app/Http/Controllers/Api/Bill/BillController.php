@@ -25,7 +25,10 @@ class BillController extends Controller
         $filters = $request->validated();
 
         return BillResource::collection($this->bills->paginate($request->user(), $filters))
-            ->additional(['summary' => ['total_amount' => $this->bills->totalAmount($request->user(), $filters)]]);
+            ->additional(['summary' => [
+                'total_amount' => $this->bills->totalAmount($request->user(), $filters),
+                'storage' => $this->bills->storageUsage($request->user()),
+            ]]);
     }
 
     public function store(StoreBillRequest $request): BillResource
