@@ -3,7 +3,6 @@ import process from 'node:process'
 
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import vueDevTools from 'vite-plugin-vue-devtools'
 import tailwindcss from '@tailwindcss/vite'
 
 // Hostnames the dev server answers to besides localhost (e.g. the domain a host proxy forwards)
@@ -14,7 +13,7 @@ const allowedHosts = (process.env.VITE_ALLOWED_HOSTS ?? '')
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [vue(), vueDevTools(), tailwindcss()],
+  plugins: [vue(), tailwindcss()],
   // vue-i18n feature flags: Composition API only (drops the legacy API from the bundle)
   define: {
     __VUE_I18N_FULL_INSTALL__: true,
