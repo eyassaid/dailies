@@ -74,7 +74,10 @@ onBeforeUnmount(() => {
           <div class="px-6 pb-6">
             <slot />
           </div>
-          <div v-if="$slots.footer" class="flex flex-col-reverse gap-2 border-t border-slate-100 dark:border-white/5 bg-slate-50/70 dark:bg-white/5 px-6 py-4 sm:flex-row sm:justify-end">
+          <div
+            v-if="$slots.footer"
+            class="flex flex-col-reverse gap-2 border-t border-slate-100 dark:border-white/5 bg-slate-50/70 dark:bg-white/5 px-6 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:flex-row sm:justify-end sm:pb-4"
+          >
             <slot name="footer" />
           </div>
         </div>

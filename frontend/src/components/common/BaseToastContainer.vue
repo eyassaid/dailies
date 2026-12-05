@@ -21,7 +21,7 @@ const iconColors = { success: 'text-emerald-500', error: 'text-rose-500', info: 
 <template>
   <Teleport to="body">
     <div
-      class="pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex flex-col items-center gap-2 p-4 sm:items-end sm:p-6"
+      class="pointer-events-none fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-[60] lg:bottom-0 flex flex-col items-center gap-2 p-4 sm:items-end sm:p-6"
       aria-live="polite"
       aria-atomic="false"
     >

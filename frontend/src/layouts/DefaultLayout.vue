@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Menu, X } from 'lucide-vue-next'
 import AppSidebar from '@/components/layout/AppSidebar.vue'
+import AppBottomNav from '@/components/layout/AppBottomNav.vue'
 import AppLogo from '@/components/common/AppLogo.vue'
 
 const route = useRoute()
@@ -26,7 +27,7 @@ watch(
 
     <!-- Mobile top bar -->
     <header
-      class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200 dark:border-white/10 bg-white/90 dark:bg-slate-900/80 px-4 backdrop-blur sm:px-6 lg:hidden"
+      class="sticky top-0 z-30 flex h-[calc(4rem+env(safe-area-inset-top))] items-center gap-3 border-b pt-[env(safe-area-inset-top)] border-slate-200 dark:border-white/10 bg-white/90 dark:bg-slate-900/80 px-4 backdrop-blur sm:px-6 lg:hidden"
     >
       <button
         type="button"
@@ -51,10 +52,10 @@ watch(
         leave-active-class="transition-transform duration-150 ease-in"
         leave-to-class="-translate-x-full rtl:translate-x-full"
       >
-        <aside v-if="mobileOpen" class="fixed inset-y-0 start-0 z-50 w-72 shadow-xl lg:hidden" :aria-label="t('nav.menu')">
+        <aside v-if="mobileOpen" class="fixed inset-y-0 start-0 z-50 w-72 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] bg-white dark:bg-slate-900 shadow-xl lg:hidden" :aria-label="t('nav.menu')">
           <button
             type="button"
-            class="absolute end-3 top-4 z-10 rounded-lg p-2 text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-300"
+            class="absolute end-3 top-[calc(1rem+env(safe-area-inset-top))] z-10 rounded-lg p-2 text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-300"
             :aria-label="t('nav.closeMenu')"
             @click="mobileOpen = false"
           >
@@ -66,9 +67,12 @@ watch(
     </Teleport>
 
     <div class="lg:ps-64">
-      <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
+      <!-- Bottom padding keeps content clear of the mobile tab bar -->
+      <main class="mx-auto max-w-6xl px-4 pt-8 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-10 lg:py-10">
         <slot />
       </main>
     </div>
+
+    <AppBottomNav :menu-open="mobileOpen" @open-menu="mobileOpen = true" />
   </div>
 </template>

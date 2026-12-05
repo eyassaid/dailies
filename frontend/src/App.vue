@@ -6,6 +6,7 @@ import DefaultLayout from '@/layouts/DefaultLayout.vue'
 import AuthLayout from '@/layouts/AuthLayout.vue'
 import BaseToastContainer from '@/components/common/BaseToastContainer.vue'
 import BaseConfirmDialog from '@/components/common/BaseConfirmDialog.vue'
+import AppStatusBar from '@/components/layout/AppStatusBar.vue'
 import { usePreferenceStore } from '@/stores/preferences'
 
 usePreferenceStore() // starts the theme + language sync (<html class lang dir>) for the whole app
@@ -27,4 +28,5 @@ const layout = computed(() => (route.meta.layout === 'auth' ? AuthLayout : Defau
   </component>
   <BaseToastContainer />
   <BaseConfirmDialog />
+  <AppStatusBar />
 </template>

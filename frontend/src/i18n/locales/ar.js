@@ -44,12 +44,20 @@ export default {
     tags: 'الوسوم',
     admin: 'الإدارة',
     users: 'المستخدمون',
+    more: 'المزيد',
+    bottom: 'التنقل السريع',
     theme: 'المظهر',
     language: 'اللغة',
     logout: 'تسجيل الخروج',
     menu: 'القائمة',
     openMenu: 'فتح القائمة',
     closeMenu: 'إغلاق القائمة',
+  },
+
+  pwa: {
+    offline: 'أنت غير متصل — لا يمكن حفظ التغييرات حتى تعود للاتصال.',
+    updateAvailable: 'إصدار جديد من التطبيق جاهز.',
+    reload: 'إعادة التحميل',
   },
 
   pages: {

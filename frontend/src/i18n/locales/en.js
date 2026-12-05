@@ -43,12 +43,20 @@ export default {
     tags: 'Tags',
     admin: 'Admin',
     users: 'Users',
+    more: 'More',
+    bottom: 'Quick navigation',
     theme: 'Theme',
     language: 'Language',
     logout: 'Log out',
     menu: 'Menu',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
+  },
+
+  pwa: {
+    offline: "You're offline — changes can't be saved until you reconnect.",
+    updateAvailable: 'A new version of the app is ready.',
+    reload: 'Reload',
   },
 
   pages: {

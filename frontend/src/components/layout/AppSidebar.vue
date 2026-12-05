@@ -3,8 +3,9 @@ import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { ChartColumn, LayoutDashboard, ListTodo, LogOut, NotebookPen, Receipt, Tags, Target, Users } from 'lucide-vue-next'
+import { LogOut } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
+import { ADMIN_LINKS, WORKSPACE_LINKS, isLinkActive } from '@/utils/navigation'
 import AppLogo from '@/components/common/AppLogo.vue'
 import ThemeToggle from '@/components/layout/ThemeToggle.vue'
 import LanguageToggle from '@/components/layout/LanguageToggle.vue'
@@ -17,24 +18,12 @@ const authStore = useAuthStore()
 const { user, isAdmin } = storeToRefs(authStore)
 const { t } = useI18n()
 
-const links = [
-  { name: 'dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard, match: ['dashboard'] },
-  { name: 'summary', labelKey: 'nav.summary', icon: ChartColumn, match: ['summary'] },
-  { name: 'tasks', labelKey: 'nav.tasks', icon: ListTodo, match: ['tasks'] },
-  { name: 'notes', labelKey: 'nav.notes', icon: NotebookPen, match: ['notes', 'note-create', 'note-edit'] },
-  { name: 'goals', labelKey: 'nav.goals', icon: Target, match: ['goals'] },
-  { name: 'bills', labelKey: 'nav.bills', icon: Receipt, match: ['bills', 'bills-pending'] },
-  { name: 'tags', labelKey: 'nav.tags', icon: Tags, match: ['tags'] },
-]
-
-const adminLinks = [{ name: 'admin-users', labelKey: 'nav.users', icon: Users, match: ['admin-users'] }]
-
 const sections = computed(() => [
-  { key: 'workspace', labelKey: 'nav.workspace', links },
-  ...(isAdmin.value ? [{ key: 'admin', labelKey: 'nav.admin', links: adminLinks }] : []),
+  { key: 'workspace', labelKey: 'nav.workspace', links: WORKSPACE_LINKS },
+  ...(isAdmin.value ? [{ key: 'admin', labelKey: 'nav.admin', links: ADMIN_LINKS }] : []),
 ])
 
-const isActive = (link) => link.match.includes(route.name)
+const isActive = (link) => isLinkActive(link, route.name)
 
 const initials = computed(() =>
   (user.value?.name ?? '')

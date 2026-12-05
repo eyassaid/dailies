@@ -1,0 +1,23 @@
+import { ChartColumn, LayoutDashboard, ListTodo, NotebookPen, Receipt, Tags, Target, Users } from 'lucide-vue-next'
+
+// Shared by the sidebar and the mobile bottom bar so both highlight the same pages.
+// match: route names that count as "this section".
+export const NAV_LINKS = {
+  dashboard: { name: 'dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard, match: ['dashboard'] },
+  summary: { name: 'summary', labelKey: 'nav.summary', icon: ChartColumn, match: ['summary'] },
+  tasks: { name: 'tasks', labelKey: 'nav.tasks', icon: ListTodo, match: ['tasks'] },
+  notes: { name: 'notes', labelKey: 'nav.notes', icon: NotebookPen, match: ['notes', 'note-create', 'note-edit'] },
+  goals: { name: 'goals', labelKey: 'nav.goals', icon: Target, match: ['goals'] },
+  bills: { name: 'bills', labelKey: 'nav.bills', icon: Receipt, match: ['bills', 'bills-pending'] },
+  tags: { name: 'tags', labelKey: 'nav.tags', icon: Tags, match: ['tags'] },
+  adminUsers: { name: 'admin-users', labelKey: 'nav.users', icon: Users, match: ['admin-users'] },
+}
+
+/** Sidebar order. */
+export const WORKSPACE_LINKS = ['dashboard', 'summary', 'tasks', 'notes', 'goals', 'bills', 'tags'].map((key) => NAV_LINKS[key])
+export const ADMIN_LINKS = [NAV_LINKS.adminUsers]
+
+/** The four destinations on the mobile bottom bar (everything else is under "More"). */
+export const BOTTOM_LINKS = ['dashboard', 'tasks', 'notes', 'bills'].map((key) => NAV_LINKS[key])
+
+export const isLinkActive = (link, routeName) => link.match.includes(routeName)

@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "lint": "run-s \"lint:*\"",
     "lint:oxlint": "oxlint . --fix",
-    "lint:eslint": "eslint . --fix --cache"
+    "lint:eslint": "eslint . --fix --cache",
+    "generate-pwa-assets": "pwa-assets-generator"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",
@@ -24,6 +25,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@tailwindcss/vite": "^4.3.5",
+    "@vite-pwa/assets-generator": "^2.0.0",
     "@vitejs/plugin-vue": "^6.0.8",
     "eslint": "^10.10.0",
     "eslint-plugin-oxlint": "~1.82.0",
@@ -33,7 +35,9 @@
     "oxlint": "~1.82.0",
     "tailwindcss": "^4.3.5",
     "vite": "^8.2.2",
-    "vue-eslint-parser": "^10.4.1"
+    "vite-plugin-pwa": "^2.0.0",
+    "vue-eslint-parser": "^10.4.1",
+    "workbox-window": "^7.4.1"
   },
   "engines": {
     "node": "^22.18.0 || >=24.12.0"

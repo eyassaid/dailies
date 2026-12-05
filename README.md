@@ -60,13 +60,22 @@ If your host user's id is not 1000, build with `--build-arg UID=$(id -u) --build
 
 MySQL keeps the passwords its volume was **first** created with. Changing `DB_PASSWORD` in `.env` later does not change them.
 
-## Production frontend image
+## Production frontend and mobile app (PWA)
+
+The frontend is a Progressive Web App: on a phone, open the site and choose **Add to Home Screen** (iOS Safari: Share → Add to Home Screen; Android Chrome: the install prompt or ⋮ → Install app). It then opens full-screen like a native app, with a bottom tab bar.
+
+The service worker only exists in the **production build**, and installing requires HTTPS (Caddy above provides it). Serve the built app instead of the Vite dev server:
 
 ```sh
-docker build -f docker/Dockerfile --target frontend -t dailies-frontend .
+docker compose stop frontend
+docker compose --profile prod up -d --build frontend-prod
 ```
 
-It serves the built SPA and forwards `/api` and `/oauth` to the `nginx` service.
+`frontend-prod` listens on the same `FRONTEND_PORT`, so the host proxy needs no change. It serves the built SPA and forwards `/api` and `/oauth` to the `nginx` service. Re-run the second command after each `git pull` to ship a new version; open apps show a "new version ready — Reload" message.
+
+Only the app shell (HTML, JS, CSS, icons, fonts) is cached on the device. API data and bill pictures are never cached and always come from the server; without a connection the app shows an offline notice.
+
+Icons are generated from `frontend/public/favicon.svg`: `docker compose exec frontend npm run generate-pwa-assets`.
 
 ## Auth (Laravel Passport)
 
