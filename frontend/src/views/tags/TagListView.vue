@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { Check, Hash, Pencil, Plus, Search, Tags, Trash2, X } from 'lucide-vue-next'
@@ -15,12 +15,26 @@ import BaseIconButton from '@/components/common/BaseIconButton.vue'
 import BasePageHeader from '@/components/common/BasePageHeader.vue'
 import BaseSkeleton from '@/components/common/BaseSkeleton.vue'
 import BaseEmptyState from '@/components/common/BaseEmptyState.vue'
+import BaseSegmentedControl from '@/components/common/BaseSegmentedControl.vue'
+
+const props = defineProps({
+  initialType: { type: String, default: 'diary' }, // diary | learning
+})
 
 const tagStore = useTagStore()
 const toast = useToastStore()
 const { confirm } = useConfirm()
 const { t } = useI18n()
-const { items, loading, error } = storeToRefs(tagStore)
+const { items: tagLists, loading, error } = storeToRefs(tagStore)
+
+// Diary and learnings have separate tags: show one list at a time
+const type = ref(props.initialType)
+const typeOptions = computed(() => [
+  { value: 'diary', label: t('nav.diary') },
+  { value: 'learning', label: t('nav.learnings') },
+])
+const items = computed(() => tagLists.value[type.value])
+const usageCount = (tag) => (type.value === 'learning' ? tag.learnings_count : tag.diary_entries_count) ?? 0
 
 // Client-side filter (the full tag list is already loaded)
 const search = ref('')
@@ -35,7 +49,7 @@ const { fields, errors, processing } = form
 
 const handleCreate = async () => {
   try {
-    const tag = await form.submit(tagStore.create)
+    const tag = await form.submit((values) => tagStore.create({ ...values, type: type.value }))
     toast.success(t('tags.created', { name: tag.name }))
     form.reset()
   } catch (e) {
@@ -74,8 +88,8 @@ const saveEdit = async (tag) => {
 }
 
 const handleDelete = async (tag) => {
-  const used = (tag.diary_entries_count ?? 0) + (tag.learnings_count ?? 0)
-  const usage = used ? ` ${t('tags.deleteUsage', used)}` : ''
+  const used = usageCount(tag)
+  const usage = used ? ` ${t(type.value === 'learning' ? 'tags.deleteUsageLearnings' : 'tags.deleteUsage', used)}` : ''
   const ok = await confirm({
     title: t('tags.deleteTitle', { name: tag.name }),
     message: `${t('tags.deleteMessage')}${usage}`,
@@ -90,16 +104,28 @@ const handleDelete = async (tag) => {
   }
 }
 
-onMounted(() =>
-  tagStore.fetchAll().catch(() => {
+const load = () =>
+  tagStore.fetchAll(type.value).catch(() => {
     // error is exposed through the store's `error` state and rendered below
-  }),
-)
+  })
+
+watch(type, () => {
+  cancelEdit()
+  search.value = ''
+  form.reset()
+  load()
+})
+
+onMounted(load)
 </script>
 
 <template>
   <div class="mx-auto max-w-4xl">
-    <BasePageHeader :title="t('tags.title')" :description="t('tags.description')" />
+    <BasePageHeader :title="t('tags.title')" :description="t('tags.description')">
+      <template #actions>
+        <BaseSegmentedControl v-model="type" :options="typeOptions" :label="t('tags.section')" />
+      </template>
+    </BasePageHeader>
 
     <BaseCard class="mb-6">
       <form class="flex flex-col gap-3 sm:flex-row sm:items-start" novalidate @submit.prevent="handleCreate">
@@ -121,7 +147,7 @@ onMounted(() =>
 
     <BaseSkeleton v-if="loading && !items.length" variant="row" :count="4" grid-class="divide-y divide-slate-100 dark:divide-white/5 rounded-xl bg-white dark:bg-slate-900 ring-1 ring-slate-200/80 dark:ring-white/10" />
     <BaseCard v-else-if="error" class="text-sm text-rose-600 dark:text-rose-400">{{ error.message }}</BaseCard>
-    <BaseEmptyState v-else-if="!items.length" :icon="Tags" :title="t('tags.emptyTitle')" :description="t('tags.emptyText')" />
+    <BaseEmptyState v-else-if="!items.length" :icon="Tags" :title="t('tags.emptyTitle')" :description="type === 'learning' ? t('tags.emptyTextLearnings') : t('tags.emptyText')" />
     <div v-else class="overflow-hidden rounded-xl bg-white dark:bg-slate-900 shadow-sm ring-1 ring-slate-200/80 dark:ring-white/10">
       <div class="flex flex-col gap-3 border-b border-slate-200 dark:border-white/10 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <p class="text-sm font-medium text-slate-700 dark:text-slate-200">
@@ -164,9 +190,7 @@ onMounted(() =>
                 <BaseBadge v-else color="brand"><bdi>#{{ tag.name }}</bdi></BaseBadge>
               </td>
               <td class="tabular px-3 py-3 whitespace-nowrap text-slate-600 dark:text-slate-300">
-                {{ t('tags.usedIn', tag.diary_entries_count ?? 0) }}
-                <span class="text-slate-400 dark:text-slate-500"> · </span>
-                {{ t('tags.usedInLearnings', tag.learnings_count ?? 0) }}
+                {{ t(type === 'learning' ? 'tags.usedInLearnings' : 'tags.usedIn', usageCount(tag)) }}
               </td>
               <td class="py-3 ps-3 pe-5">
                 <div v-if="editingId !== tag.id" class="flex justify-end">

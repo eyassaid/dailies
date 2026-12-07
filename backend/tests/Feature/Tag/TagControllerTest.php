@@ -32,7 +32,7 @@ class TagControllerTest extends TestCase
     {
         $tag = Tag::factory()->for($this->user)->create(['name' => 'work']);
         DiaryEntry::factory()->for($this->user)->create()->tags()->attach($tag);
-        Learning::factory()->for($this->user)->count(2)->create()->each(fn ($l) => $l->tags()->attach($tag));
+        Tag::factory()->for($this->user)->learning()->create(['name' => 'php']);
         Tag::factory()->create(['name' => 'someone-else']);
         Passport::actingAs($this->user);
 
@@ -40,8 +40,59 @@ class TagControllerTest extends TestCase
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.name', 'work')
-            ->assertJsonPath('data.0.diary_entries_count', 1)
-            ->assertJsonPath('data.0.learnings_count', 2);
+            ->assertJsonPath('data.0.type', 'diary')
+            ->assertJsonPath('data.0.diary_entries_count', 1);
+    }
+
+    public function test_learning_tags_are_listed_separately(): void
+    {
+        Tag::factory()->for($this->user)->create(['name' => 'work']);
+        $php = Tag::factory()->for($this->user)->learning()->create(['name' => 'php']);
+        Learning::factory()->for($this->user)->count(2)->create()->each(fn ($l) => $l->tags()->attach($php));
+        Passport::actingAs($this->user);
+
+        $this->getJson('/api/tags?type=learning')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.name', 'php')
+            ->assertJsonPath('data.0.type', 'learning')
+            ->assertJsonPath('data.0.learnings_count', 2)
+            ->assertJsonMissingPath('data.0.diary_entries_count');
+    }
+
+    public function test_index_rejects_unknown_type(): void
+    {
+        Passport::actingAs($this->user);
+
+        $this->getJson('/api/tags?type=bills')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['type']);
+    }
+
+    public function test_user_can_create_learning_tag_with_a_diary_tag_name(): void
+    {
+        Tag::factory()->for($this->user)->create(['name' => 'work']);
+        Passport::actingAs($this->user);
+
+        $this->postJson('/api/tags', ['name' => 'Work', 'type' => 'learning'])
+            ->assertCreated()
+            ->assertJsonPath('data.type', 'learning')
+            ->assertJsonPath('data.learnings_count', 0);
+
+        $this->postJson('/api/tags', ['name' => 'work', 'type' => 'learning'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['name']);
+    }
+
+    public function test_renaming_only_clashes_within_the_same_type(): void
+    {
+        Tag::factory()->for($this->user)->create(['name' => 'taken']);
+        $tag = Tag::factory()->for($this->user)->learning()->create(['name' => 'old']);
+        Passport::actingAs($this->user);
+
+        $this->putJson("/api/tags/{$tag->id}", ['name' => 'taken'])
+            ->assertOk()
+            ->assertJsonPath('data.type', 'learning');
     }
 
     public function test_user_can_search_tags(): void
@@ -63,6 +114,7 @@ class TagControllerTest extends TestCase
         $this->postJson('/api/tags', ['name' => '  Side   Project '])
             ->assertCreated()
             ->assertJsonPath('data.name', 'side project')
+            ->assertJsonPath('data.type', 'diary')
             ->assertJsonPath('data.diary_entries_count', 0);
 
         $this->assertDatabaseHas('tags', ['user_id' => $this->user->id, 'name' => 'side project']);

@@ -24,14 +24,13 @@ const toast = useToastStore()
 const { confirm } = useConfirm()
 const { t } = useI18n()
 const { items, meta, loading, error, total } = storeToRefs(diaryStore)
-const { items: tags } = storeToRefs(tagStore)
+const { items: tagLists } = storeToRefs(tagStore)
 
 // Local filter state
 const filters = reactive({ search: '', tags: [], from: '', to: '' })
 const page = ref(1)
 
-// Tags are shared with learnings: only offer the ones used in the diary (and any already selected)
-const diaryTags = computed(() => tags.value.filter((tag) => tag.diary_entries_count > 0 || filters.tags.includes(tag.id)))
+const diaryTags = computed(() => tagLists.value.diary)
 
 const hasFilters = computed(() => !!(filters.search || filters.tags.length || filters.from || filters.to))
 const summary = computed(() => t(hasFilters.value ? 'diary.summaryFiltered' : 'diary.summary', total.value))
@@ -90,7 +89,7 @@ const handleDelete = async (entry) => {
   try {
     await diaryStore.remove(entry.id)
     toast.success(t('diary.deleted'))
-    tagStore.fetchAll().catch(() => {}) // refresh tag counts; failures show on next load
+    tagStore.fetchAll('diary').catch(() => {}) // refresh tag counts; failures show on next load
   } catch (e) {
     toast.error(e.message)
   }
@@ -98,7 +97,7 @@ const handleDelete = async (entry) => {
 
 onMounted(() => {
   load()
-  tagStore.fetchAll().catch(() => {
+  tagStore.fetchAll('diary').catch(() => {
     // tag chips are optional; the list still works without them
   })
 })

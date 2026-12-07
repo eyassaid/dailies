@@ -4,6 +4,8 @@ import authService from '@/api/services/authService'
 import { TOKEN_KEY } from '@/utils/constants'
 import { useDiaryStore } from '@/stores/diary'
 import { useTagStore } from '@/stores/tags'
+import { useLearningStore } from '@/stores/learnings'
+import { useLearningCategoryStore } from '@/stores/learningCategories'
 import { useGoalStore } from '@/stores/goals'
 import { useBillStore } from '@/stores/bills'
 import { useExpenseStore } from '@/stores/expenses'
@@ -39,6 +41,8 @@ export const useAuthStore = defineStore('auth', () => {
     for (const store of [
       useDiaryStore(),
       useTagStore(),
+      useLearningStore(),
+      useLearningCategoryStore(),
       useGoalStore(),
       useBillStore(),
       useExpenseStore(),

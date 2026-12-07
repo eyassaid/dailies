@@ -2,6 +2,7 @@
 
 namespace App\Services\Learning;
 
+use App\Enums\TagType;
 use App\Models\Learning;
 use App\Models\User;
 use App\Repositories\Contracts\LearningRepositoryInterface;
@@ -31,7 +32,7 @@ class LearningService
 
             $learning = $this->learnings->create($user, $this->mapCategory($data));
 
-            return $this->learnings->syncTags($learning, $this->tags->resolveIds($user, $tagNames));
+            return $this->learnings->syncTags($learning, $this->tags->resolveIds($user, TagType::Learning, $tagNames));
         });
     }
 
@@ -44,7 +45,7 @@ class LearningService
             $learning = $this->learnings->update($learning, $this->mapCategory($data));
 
             if ($syncTags) {
-                $learning = $this->learnings->syncTags($learning, $this->tags->resolveIds($learning->user, $tagNames));
+                $learning = $this->learnings->syncTags($learning, $this->tags->resolveIds($learning->user, TagType::Learning, $tagNames));
             }
 
             return $learning;

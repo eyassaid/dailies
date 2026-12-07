@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\TagType;
 use Database\Factories\TagFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -14,7 +15,14 @@ class Tag extends Model
     /** @use HasFactory<TagFactory> */
     use HasFactory;
 
-    protected $fillable = ['name'];
+    protected $fillable = ['name', 'type'];
+
+    protected function casts(): array
+    {
+        return [
+            'type' => TagType::class,
+        ];
+    }
 
     /**
      * Tags are stored lower-case with single spaces, so "Work " and "work" are the same tag.

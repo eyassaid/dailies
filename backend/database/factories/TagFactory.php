@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\TagType;
 use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -15,7 +16,13 @@ class TagFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
+            'type' => TagType::Diary,
             'name' => Tag::normalizeName(fake()->unique()->word()),
         ];
+    }
+
+    public function learning(): static
+    {
+        return $this->state(['type' => TagType::Learning]);
     }
 }

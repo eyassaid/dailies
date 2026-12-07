@@ -2,6 +2,7 @@
 
 namespace App\Services\Diary;
 
+use App\Enums\TagType;
 use App\Models\DiaryEntry;
 use App\Models\User;
 use App\Repositories\Contracts\DiaryEntryRepositoryInterface;
@@ -31,7 +32,7 @@ class DiaryEntryService
 
             $entry = $this->entries->create($user, $data);
 
-            return $this->entries->syncTags($entry, $this->tags->resolveIds($user, $tagNames));
+            return $this->entries->syncTags($entry, $this->tags->resolveIds($user, TagType::Diary, $tagNames));
         });
     }
 
@@ -44,7 +45,7 @@ class DiaryEntryService
             $entry = $this->entries->update($entry, $data);
 
             if ($syncTags) {
-                $entry = $this->entries->syncTags($entry, $this->tags->resolveIds($entry->user, $tagNames));
+                $entry = $this->entries->syncTags($entry, $this->tags->resolveIds($entry->user, TagType::Diary, $tagNames));
             }
 
             return $entry;

@@ -27,6 +27,7 @@ class UpdateTagRequest extends FormRequest
                 'required', 'string', 'max:50',
                 Rule::unique('tags', 'name')
                     ->where('user_id', $this->user()->id)
+                    ->where('type', $this->route('tag')->type->value)
                     ->ignore($this->route('tag')),
             ],
         ];

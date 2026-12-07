@@ -224,7 +224,8 @@ export default {
   tags: {
     title: "Tags",
     description:
-      "Organize your diary and learnings. Tags are also created automatically when you add them to an entry or learning.",
+      "Diary and learnings each have their own tags. Tags are also created automatically when you add them to an entry or learning.",
+    section: "Tags for",
     newLabel: "New tag name",
     newPlaceholder: "New tag name, e.g. travel",
     add: "Add tag",
@@ -237,7 +238,7 @@ export default {
     colTag: "Tag",
     colUsedIn: "Used in",
     usedIn: "No entries | {n} entry | {n} entries",
-    usedInLearnings: "no learnings | {n} learning | {n} learnings",
+    usedInLearnings: "No learnings | {n} learning | {n} learnings",
     rename: "Rename tag",
     renameLabel: "Rename {name}",
     saveName: "Save name",
@@ -246,10 +247,13 @@ export default {
     deleteTitle: "Delete #{name}?",
     deleteMessage: "This tag will be deleted.",
     deleteUsage:
-      " | It will be removed from {n} item — the item itself stays. | It will be removed from {n} items — the items themselves stay.",
+      " | It will be removed from {n} entry — the entry itself stays. | It will be removed from {n} entries — the entries themselves stay.",
+    deleteUsageLearnings:
+      " | It will be removed from {n} learning — the learning itself stays. | It will be removed from {n} learnings — the learnings themselves stay.",
     noMatch: 'No tags match "{query}".',
     emptyTitle: "No tags yet",
-    emptyText: "Add one above, or create tags while writing a diary entry or learning.",
+    emptyText: "Add one above, or create tags while writing a diary entry.",
+    emptyTextLearnings: "Add one above, or create tags while saving a learning.",
   },
   learnings: {
     title: "Learnings",

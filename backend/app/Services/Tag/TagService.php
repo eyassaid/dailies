@@ -2,6 +2,7 @@
 
 namespace App\Services\Tag;
 
+use App\Enums\TagType;
 use App\Models\Tag;
 use App\Models\User;
 use App\Repositories\Contracts\TagRepositoryInterface;
@@ -12,16 +13,18 @@ class TagService
     public function __construct(private readonly TagRepositoryInterface $repository) {}
 
     /** @return Collection<int, Tag> */
-    public function list(User $user, ?string $search = null): Collection
+    public function list(User $user, TagType $type, ?string $search = null): Collection
     {
-        return $this->repository->allForUser($user, $search ? Tag::normalizeName($search) : null);
+        return $this->repository->allForUser($user, $type, $search ? Tag::normalizeName($search) : null);
     }
 
     public function create(User $user, array $data): Tag
     {
-        $tag = $this->repository->create($user, ['name' => Tag::normalizeName($data['name'])]);
+        $type = TagType::from($data['type'] ?? TagType::Diary->value);
 
-        return $tag->setAttribute('diary_entries_count', 0)->setAttribute('learnings_count', 0);
+        $tag = $this->repository->create($user, ['type' => $type, 'name' => Tag::normalizeName($data['name'])]);
+
+        return $tag->setAttribute($type->countAttribute(), 0);
     }
 
     public function update(Tag $tag, array $data): Tag
@@ -35,12 +38,12 @@ class TagService
     }
 
     /**
-     * Turn free-text tag names into tag ids, creating the tags that don't exist yet.
+     * Turn free-text tag names into ids of the user's tags of one type, creating the missing ones.
      *
      * @param  array<int, string>  $names
      * @return array<int, int>
      */
-    public function resolveIds(User $user, array $names): array
+    public function resolveIds(User $user, TagType $type, array $names): array
     {
         $names = collect($names)
             ->map(fn (string $name) => Tag::normalizeName($name))
@@ -53,6 +56,6 @@ class TagService
             return [];
         }
 
-        return $this->repository->firstOrCreateManyForUser($user, $names)->pluck('id')->all();
+        return $this->repository->firstOrCreateManyForUser($user, $type, $names)->pluck('id')->all();
     }
 }

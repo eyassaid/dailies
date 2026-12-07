@@ -31,7 +31,8 @@ const tagStore = useTagStore()
 const toast = useToastStore()
 const { loading, error } = storeToRefs(learningStore)
 const { items: categories } = storeToRefs(categoryStore)
-const { names: tagNames } = storeToRefs(tagStore)
+const { items: tagLists } = storeToRefs(tagStore)
+const tagNames = computed(() => tagLists.value.learning.map((tag) => tag.name))
 
 const isEdit = computed(() => !!props.id)
 
@@ -84,7 +85,7 @@ onMounted(async () => {
   categoryStore.fetchAll().catch(() => {
     // the form still works without a category
   })
-  tagStore.fetchAll().catch(() => {
+  tagStore.fetchAll('learning').catch(() => {
     // suggestions are optional; typing new tags still works
   })
 

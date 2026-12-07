@@ -65,6 +65,7 @@ export default [
     path: '/tags',
     name: 'tags',
     component: () => import('@/views/tags/TagListView.vue'),
+    props: (route) => ({ initialType: route.query.type === 'learning' ? 'learning' : 'diary' }),
     meta: { requiresAuth: true, titleKey: 'nav.tags' },
   },
   {

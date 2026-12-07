@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Tag;
 
+use App\Enums\TagType;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class IndexTagRequest extends FormRequest
 {
@@ -15,6 +17,7 @@ class IndexTagRequest extends FormRequest
     {
         return [
             'search' => ['nullable', 'string', 'max:50'],
+            'type' => ['nullable', Rule::enum(TagType::class)],
         ];
     }
 }

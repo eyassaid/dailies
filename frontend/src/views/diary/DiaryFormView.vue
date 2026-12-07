@@ -27,7 +27,8 @@ const diaryStore = useDiaryStore()
 const tagStore = useTagStore()
 const toast = useToastStore()
 const { loading, error } = storeToRefs(diaryStore)
-const { names: tagNames } = storeToRefs(tagStore)
+const { items: tagLists } = storeToRefs(tagStore)
+const tagNames = computed(() => tagLists.value.diary.map((tag) => tag.name))
 
 const isEdit = computed(() => !!props.id)
 
@@ -40,7 +41,7 @@ const handleSubmit = async () => {
   try {
     await form.submit(save)
     toast.success(isEdit.value ? t('diary.updated') : t('diary.saved'))
-    tagStore.fetchAll().catch(() => {}) // new tags may have been created; the list page reloads them too
+    tagStore.fetchAll('diary').catch(() => {}) // new tags may have been created; the list page reloads them too
     router.push({ name: 'diary' })
   } catch {
     // 422 field errors and other messages are rendered from useForm state
@@ -48,7 +49,7 @@ const handleSubmit = async () => {
 }
 
 onMounted(async () => {
-  tagStore.fetchAll().catch(() => {
+  tagStore.fetchAll('diary').catch(() => {
     // suggestions are optional; typing new tags still works
   })
 

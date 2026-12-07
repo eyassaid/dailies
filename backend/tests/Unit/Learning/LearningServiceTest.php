@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Learning;
 
+use App\Enums\TagType;
 use App\Models\Learning;
 use App\Models\User;
 use App\Repositories\Contracts\LearningRepositoryInterface;
@@ -26,7 +27,7 @@ class LearningServiceTest extends TestCase
         $learnings->shouldReceive('syncTags')->once()->with($learning, [7])->andReturn($learning);
 
         $tags = Mockery::mock(TagService::class);
-        $tags->shouldReceive('resolveIds')->once()->with($user, ['a'])->andReturn([7]);
+        $tags->shouldReceive('resolveIds')->once()->with($user, TagType::Learning, ['a'])->andReturn([7]);
 
         $result = (new LearningService($learnings, $tags))->create($user, [
             'title' => 'T', 'body' => 'B', 'learned_on' => '2026-12-07', 'category_id' => 4, 'tags' => ['a'],
@@ -59,7 +60,7 @@ class LearningServiceTest extends TestCase
         $learnings->shouldReceive('syncTags')->once()->with($learning, [])->andReturn($learning);
 
         $tags = Mockery::mock(TagService::class);
-        $tags->shouldReceive('resolveIds')->once()->with($owner, [])->andReturn([]);
+        $tags->shouldReceive('resolveIds')->once()->with($owner, TagType::Learning, [])->andReturn([]);
 
         $this->assertSame($learning, (new LearningService($learnings, $tags))->update($learning, ['tags' => null]));
     }

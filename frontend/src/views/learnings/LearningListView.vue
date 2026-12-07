@@ -28,7 +28,7 @@ const { confirm } = useConfirm()
 const { t } = useI18n()
 const { items, meta, loading, error, total } = storeToRefs(learningStore)
 const { items: categories } = storeToRefs(categoryStore)
-const { items: tags } = storeToRefs(tagStore)
+const { items: tagLists } = storeToRefs(tagStore)
 
 // Local UI state. category: null = all, 'none' = uncategorized, or a category id
 const filters = reactive({ search: '', category: null, tags: [] })
@@ -38,8 +38,7 @@ const managingCategories = ref(false)
 const hasFilters = computed(() => !!(filters.search || filters.category !== null || filters.tags.length))
 const summary = computed(() => t(hasFilters.value ? 'learnings.summaryFiltered' : 'learnings.summary', total.value))
 
-// Tags are shared with the diary: only offer the ones used on learnings (and any already selected)
-const learningTags = computed(() => tags.value.filter((tag) => tag.learnings_count > 0 || filters.tags.includes(tag.id)))
+const learningTags = computed(() => tagLists.value.learning)
 
 const categoryChips = computed(() => [
   { value: null, label: t('learnings.allCategories') },
@@ -65,7 +64,7 @@ const loadCategories = () =>
   })
 
 const loadTags = () =>
-  tagStore.fetchAll().catch(() => {
+  tagStore.fetchAll('learning').catch(() => {
     // tag chips are optional; the list still works without them
   })
 

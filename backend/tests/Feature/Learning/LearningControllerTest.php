@@ -91,8 +91,8 @@ class LearningControllerTest extends TestCase
 
     public function test_tag_filter_requires_all_selected_tags(): void
     {
-        $php = Tag::factory()->for($this->user)->create(['name' => 'php']);
-        $tips = Tag::factory()->for($this->user)->create(['name' => 'tips']);
+        $php = Tag::factory()->for($this->user)->learning()->create(['name' => 'php']);
+        $tips = Tag::factory()->for($this->user)->learning()->create(['name' => 'tips']);
         Learning::factory()->for($this->user)->create(['title' => 'Both'])->tags()->attach([$php->id, $tips->id]);
         Learning::factory()->for($this->user)->create(['title' => 'Only php'])->tags()->attach($php);
         Passport::actingAs($this->user);
@@ -107,7 +107,8 @@ class LearningControllerTest extends TestCase
     public function test_user_can_create_learning_with_category_and_tags(): void
     {
         $category = LearningCategory::factory()->for($this->user)->create(['name' => 'Laravel']);
-        $existing = Tag::factory()->for($this->user)->create(['name' => 'php']);
+        $existing = Tag::factory()->for($this->user)->learning()->create(['name' => 'php']);
+        $diaryTag = Tag::factory()->for($this->user)->create(['name' => 'routing']);
         Passport::actingAs($this->user);
 
         $response = $this->postJson('/api/learnings', [
@@ -128,6 +129,9 @@ class LearningControllerTest extends TestCase
 
         $this->assertDatabaseHas('learnings', ['id' => $response->json('data.id'), 'learning_category_id' => $category->id]);
         $this->assertDatabaseHas('learning_tag', ['learning_id' => $response->json('data.id'), 'tag_id' => $existing->id]);
+        // A diary tag with the same name is not reused: a learning tag is created instead
+        $this->assertDatabaseMissing('learning_tag', ['tag_id' => $diaryTag->id]);
+        $this->assertDatabaseHas('tags', ['user_id' => $this->user->id, 'type' => 'learning', 'name' => 'routing']);
     }
 
     public function test_create_learning_validates_input(): void
@@ -178,7 +182,7 @@ class LearningControllerTest extends TestCase
     {
         $category = LearningCategory::factory()->for($this->user)->create();
         $learning = Learning::factory()->for($this->user)->create(['learning_category_id' => $category->id]);
-        $learning->tags()->attach(Tag::factory()->for($this->user)->create(['name' => 'keep']));
+        $learning->tags()->attach(Tag::factory()->for($this->user)->learning()->create(['name' => 'keep']));
         Passport::actingAs($this->user);
 
         $this->putJson("/api/learnings/{$learning->id}", ['title' => 'New', 'category_id' => null])

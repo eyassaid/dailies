@@ -12,6 +12,7 @@ class TagResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'type' => $this->type?->value,
             'diary_entries_count' => $this->whenCounted('diaryEntries'),
             'learnings_count' => $this->whenCounted('learnings'),
         ];

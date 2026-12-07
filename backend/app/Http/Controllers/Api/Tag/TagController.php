@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Tag;
 
+use App\Enums\TagType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Tag\IndexTagRequest;
 use App\Http\Requests\Tag\StoreTagRequest;
@@ -20,7 +21,9 @@ class TagController extends Controller
     {
         $this->authorize('viewAny', Tag::class);
 
-        return TagResource::collection($this->tags->list($request->user(), $request->validated('search')));
+        $type = $request->enum('type', TagType::class) ?? TagType::Diary;
+
+        return TagResource::collection($this->tags->list($request->user(), $type, $request->validated('search')));
     }
 
     public function store(StoreTagRequest $request): TagResource

@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Diary;
 
+use App\Enums\TagType;
 use App\Models\DiaryEntry;
 use App\Models\User;
 use App\Repositories\Contracts\DiaryEntryRepositoryInterface;
@@ -26,7 +27,7 @@ class DiaryEntryServiceTest extends TestCase
         $entries->shouldReceive('syncTags')->once()->with($entry, [7, 8])->andReturn($entry);
 
         $tags = Mockery::mock(TagService::class);
-        $tags->shouldReceive('resolveIds')->once()->with($user, ['a', 'b'])->andReturn([7, 8]);
+        $tags->shouldReceive('resolveIds')->once()->with($user, TagType::Diary, ['a', 'b'])->andReturn([7, 8]);
 
         $result = (new DiaryEntryService($entries, $tags))->create($user, [
             'title' => 'T', 'body' => 'B', 'entry_date' => '2026-12-04', 'tags' => ['a', 'b'],
@@ -45,7 +46,7 @@ class DiaryEntryServiceTest extends TestCase
         $entries->shouldReceive('syncTags')->once()->with($entry, [])->andReturn($entry);
 
         $tags = Mockery::mock(TagService::class);
-        $tags->shouldReceive('resolveIds')->once()->with($user, [])->andReturn([]);
+        $tags->shouldReceive('resolveIds')->once()->with($user, TagType::Diary, [])->andReturn([]);
 
         $result = (new DiaryEntryService($entries, $tags))->create($user, ['title' => 'T', 'body' => 'B', 'entry_date' => '2026-12-04']);
 
@@ -76,7 +77,7 @@ class DiaryEntryServiceTest extends TestCase
         $entries->shouldReceive('syncTags')->once()->with($entry, [3])->andReturn($entry);
 
         $tags = Mockery::mock(TagService::class);
-        $tags->shouldReceive('resolveIds')->once()->with($owner, ['x'])->andReturn([3]);
+        $tags->shouldReceive('resolveIds')->once()->with($owner, TagType::Diary, ['x'])->andReturn([3]);
 
         $this->assertSame($entry, (new DiaryEntryService($entries, $tags))->update($entry, ['tags' => ['x']]));
     }

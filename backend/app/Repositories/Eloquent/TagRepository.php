@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Eloquent;
 
+use App\Enums\TagType;
 use App\Models\Tag;
 use App\Models\User;
 use App\Repositories\Contracts\TagRepositoryInterface;
@@ -10,20 +11,21 @@ use Illuminate\Support\Collection;
 
 class TagRepository implements TagRepositoryInterface
 {
-    public function allForUser(User $user, ?string $search = null): Collection
+    public function allForUser(User $user, TagType $type, ?string $search = null): Collection
     {
         return Tag::query()
             ->whereBelongsTo($user)
+            ->where('type', $type)
             ->when($search, fn (Builder $q, string $search) => $q->where('name', 'like', '%'.$search.'%'))
-            ->withCount(['diaryEntries', 'learnings'])
+            ->withCount($type->countRelation())
             ->orderBy('name')
             ->get();
     }
 
-    public function firstOrCreateManyForUser(User $user, array $names): Collection
+    public function firstOrCreateManyForUser(User $user, TagType $type, array $names): Collection
     {
         return collect($names)->map(
-            fn (string $name) => $user->tags()->firstOrCreate(['name' => $name])
+            fn (string $name) => $user->tags()->firstOrCreate(['type' => $type, 'name' => $name])
         );
     }
 
@@ -36,7 +38,7 @@ class TagRepository implements TagRepositoryInterface
     {
         $tag->update($data);
 
-        return $tag->refresh()->loadCount(['diaryEntries', 'learnings']);
+        return $tag->refresh()->loadCount($tag->type->countRelation());
     }
 
     public function delete(Tag $tag): void
