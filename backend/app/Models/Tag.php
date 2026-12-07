@@ -33,4 +33,9 @@ class Tag extends Model
     {
         return $this->belongsToMany(DiaryEntry::class);
     }
+
+    public function learnings(): BelongsToMany
+    {
+        return $this->belongsToMany(Learning::class);
+    }
 }

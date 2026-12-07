@@ -6,6 +6,7 @@ const model = defineModel({ type: Array, default: () => [] })
 
 defineProps({
   tags: { type: Array, default: () => [] },
+  countKey: { type: String, default: 'diary_entries_count' }, // usage count shown on each chip
 })
 
 const isSelected = (id) => model.value.includes(id)
@@ -36,7 +37,7 @@ const toggle = (id) => {
         class="tabular rounded-full px-1.5 py-px text-[11px]"
         :class="isSelected(tag.id) ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'"
       >
-        {{ tag.diary_entries_count }}
+        {{ tag[countKey] }}
       </span>
     </button>
   </div>

@@ -77,6 +77,16 @@ class User extends Authenticatable implements OAuthenticatable
         return $this->hasMany(Task::class);
     }
 
+    public function learnings(): HasMany
+    {
+        return $this->hasMany(Learning::class);
+    }
+
+    public function learningCategories(): HasMany
+    {
+        return $this->hasMany(LearningCategory::class);
+    }
+
     public function bills(): HasMany
     {
         return $this->hasMany(Bill::class);

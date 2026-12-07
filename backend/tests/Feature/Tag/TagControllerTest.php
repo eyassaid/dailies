@@ -3,6 +3,7 @@
 namespace Tests\Feature\Tag;
 
 use App\Models\DiaryEntry;
+use App\Models\Learning;
 use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -31,6 +32,7 @@ class TagControllerTest extends TestCase
     {
         $tag = Tag::factory()->for($this->user)->create(['name' => 'work']);
         DiaryEntry::factory()->for($this->user)->create()->tags()->attach($tag);
+        Learning::factory()->for($this->user)->count(2)->create()->each(fn ($l) => $l->tags()->attach($tag));
         Tag::factory()->create(['name' => 'someone-else']);
         Passport::actingAs($this->user);
 
@@ -38,7 +40,8 @@ class TagControllerTest extends TestCase
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.name', 'work')
-            ->assertJsonPath('data.0.diary_entries_count', 1);
+            ->assertJsonPath('data.0.diary_entries_count', 1)
+            ->assertJsonPath('data.0.learnings_count', 2);
     }
 
     public function test_user_can_search_tags(): void

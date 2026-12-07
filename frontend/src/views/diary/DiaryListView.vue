@@ -30,6 +30,9 @@ const { items: tags } = storeToRefs(tagStore)
 const filters = reactive({ search: '', tags: [], from: '', to: '' })
 const page = ref(1)
 
+// Tags are shared with learnings: only offer the ones used in the diary (and any already selected)
+const diaryTags = computed(() => tags.value.filter((tag) => tag.diary_entries_count > 0 || filters.tags.includes(tag.id)))
+
 const hasFilters = computed(() => !!(filters.search || filters.tags.length || filters.from || filters.to))
 const summary = computed(() => t(hasFilters.value ? 'diary.summaryFiltered' : 'diary.summary', total.value))
 
@@ -133,7 +136,7 @@ onMounted(() => {
         />
       </div>
 
-      <div v-if="tags.length" class="mt-5 border-t border-slate-100 dark:border-white/5 pt-4">
+      <div v-if="diaryTags.length" class="mt-5 border-t border-slate-100 dark:border-white/5 pt-4">
         <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <p class="text-sm font-medium text-slate-700 dark:text-slate-200">
             {{ t('diary.filterByTags') }} <span class="font-normal text-slate-400 dark:text-slate-500">{{ t('diary.mustHaveAll') }}</span>
@@ -147,7 +150,7 @@ onMounted(() => {
             <X class="size-3.5" aria-hidden="true" /> {{ t('diary.clearAll') }}
           </button>
         </div>
-        <TagFilter v-model="filters.tags" :tags="tags" />
+        <TagFilter v-model="filters.tags" :tags="diaryTags" />
       </div>
     </BaseCard>
 

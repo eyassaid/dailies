@@ -13,6 +13,7 @@ class TagResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'diary_entries_count' => $this->whenCounted('diaryEntries'),
+            'learnings_count' => $this->whenCounted('learnings'),
         ];
     }
 }

@@ -15,7 +15,7 @@ class TagRepository implements TagRepositoryInterface
         return Tag::query()
             ->whereBelongsTo($user)
             ->when($search, fn (Builder $q, string $search) => $q->where('name', 'like', '%'.$search.'%'))
-            ->withCount('diaryEntries')
+            ->withCount(['diaryEntries', 'learnings'])
             ->orderBy('name')
             ->get();
     }
@@ -36,7 +36,7 @@ class TagRepository implements TagRepositoryInterface
     {
         $tag->update($data);
 
-        return $tag->refresh()->loadCount('diaryEntries');
+        return $tag->refresh()->loadCount(['diaryEntries', 'learnings']);
     }
 
     public function delete(Tag $tag): void

@@ -54,5 +54,6 @@ class TagServiceTest extends TestCase
 
         $this->assertSame('big ideas', $tag->name);
         $this->assertSame(0, $tag->diary_entries_count);
+        $this->assertSame(0, $tag->learnings_count);
     }
 }

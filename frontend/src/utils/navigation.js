@@ -1,4 +1,4 @@
-import { ChartColumn, LayoutDashboard, ListTodo, NotebookPen, Receipt, Tags, Target, Users, Wallet } from 'lucide-vue-next'
+import { ChartColumn, LayoutDashboard, Lightbulb, ListTodo, NotebookPen, Receipt, Tags, Target, Users, Wallet } from 'lucide-vue-next'
 
 // Shared by the sidebar and the mobile bottom bar so both highlight the same pages.
 // match: route names that count as "this section".
@@ -7,6 +7,7 @@ export const NAV_LINKS = {
   summary: { name: 'summary', labelKey: 'nav.summary', icon: ChartColumn, match: ['summary'] },
   tasks: { name: 'tasks', labelKey: 'nav.tasks', icon: ListTodo, match: ['tasks'] },
   diary: { name: 'diary', labelKey: 'nav.diary', icon: NotebookPen, match: ['diary', 'diary-create', 'diary-edit'] },
+  learnings: { name: 'learnings', labelKey: 'nav.learnings', icon: Lightbulb, match: ['learnings', 'learning-create', 'learning-edit'] },
   goals: { name: 'goals', labelKey: 'nav.goals', icon: Target, match: ['goals'] },
   expenses: { name: 'expenses', labelKey: 'nav.expenses', icon: Wallet, match: ['expenses'] },
   bills: { name: 'bills', labelKey: 'nav.bills', icon: Receipt, match: ['bills', 'bills-pending'] },
@@ -15,7 +16,7 @@ export const NAV_LINKS = {
 }
 
 /** Sidebar order. */
-export const WORKSPACE_LINKS = ['dashboard', 'summary', 'tasks', 'diary', 'goals', 'expenses', 'bills', 'tags'].map((key) => NAV_LINKS[key])
+export const WORKSPACE_LINKS = ['dashboard', 'summary', 'tasks', 'diary', 'learnings', 'goals', 'expenses', 'bills', 'tags'].map((key) => NAV_LINKS[key])
 export const ADMIN_LINKS = [NAV_LINKS.adminUsers]
 
 /** The four destinations on the mobile bottom bar (everything else is under "More"). */

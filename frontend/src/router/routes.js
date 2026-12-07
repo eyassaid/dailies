@@ -35,6 +35,21 @@ export default [
     ],
   },
   {
+    path: '/learnings',
+    meta: { requiresAuth: true },
+    children: [
+      { path: '', name: 'learnings', component: () => import('@/views/learnings/LearningListView.vue'), meta: { titleKey: 'nav.learnings' } },
+      { path: 'new', name: 'learning-create', component: () => import('@/views/learnings/LearningFormView.vue'), meta: { titleKey: 'pages.newLearning' } },
+      {
+        path: ':id/edit',
+        name: 'learning-edit',
+        component: () => import('@/views/learnings/LearningFormView.vue'),
+        props: true,
+        meta: { titleKey: 'pages.editLearning' },
+      },
+    ],
+  },
+  {
     path: '/summary',
     name: 'summary',
     component: () => import('@/views/summary/SummaryView.vue'),

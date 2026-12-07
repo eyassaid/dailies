@@ -6,6 +6,8 @@ use App\Http\Controllers\Api\Bill\BillController;
 use App\Http\Controllers\Api\Diary\DiaryEntryController;
 use App\Http\Controllers\Api\Expense\ExpenseController;
 use App\Http\Controllers\Api\Goal\GoalController;
+use App\Http\Controllers\Api\Learning\LearningCategoryController;
+use App\Http\Controllers\Api\Learning\LearningController;
 use App\Http\Controllers\Api\Summary\SummaryController;
 use App\Http\Controllers\Api\Tag\TagController;
 use App\Http\Controllers\Api\Task\TaskController;
@@ -29,6 +31,10 @@ Route::middleware('auth:api')->group(function () {
     Route::apiResource('bills', BillController::class);
     Route::apiResource('expenses', ExpenseController::class)->except('show');
     Route::apiResource('tasks', TaskController::class)->except('show');
+    Route::apiResource('learnings', LearningController::class);
+    Route::apiResource('learning-categories', LearningCategoryController::class)
+        ->except('show')
+        ->parameters(['learning-categories' => 'category']);
     Route::get('summary', [SummaryController::class, 'show'])->name('summary.show');
     Route::get('bills/{bill}/image', [BillController::class, 'image'])->name('bills.image');
 
