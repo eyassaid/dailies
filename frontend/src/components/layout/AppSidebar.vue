@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { LogOut } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
+import { useNotificationStore } from '@/stores/notifications'
 import { ADMIN_LINKS, WORKSPACE_LINKS, isLinkActive } from '@/utils/navigation'
 import AppLogo from '@/components/common/AppLogo.vue'
 import ThemeToggle from '@/components/layout/ThemeToggle.vue'
@@ -16,7 +17,10 @@ const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 const { user, isAdmin } = storeToRefs(authStore)
+const { unreadCount } = storeToRefs(useNotificationStore())
 const { t } = useI18n()
+
+const unreadLabel = computed(() => (unreadCount.value > 99 ? '99+' : unreadCount.value))
 
 const sections = computed(() => [
   { key: 'workspace', labelKey: 'nav.workspace', links: WORKSPACE_LINKS },
@@ -67,6 +71,11 @@ const handleLogout = async () => {
               aria-hidden="true"
             />
             {{ t(link.labelKey) }}
+            <span
+              v-if="link.showsUnread && unreadCount"
+              class="tabular ms-auto rounded-full bg-brand-600 px-2 py-0.5 text-xs font-semibold text-white"
+              :aria-label="t('notifications.bellLabel', { n: unreadCount })"
+            >{{ unreadLabel }}</span>
           </RouterLink>
         </li>
       </ul>

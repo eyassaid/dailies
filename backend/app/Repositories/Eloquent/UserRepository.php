@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Repositories\Contracts\UserRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\LazyCollection;
 
 class UserRepository implements UserRepositoryInterface
 {
@@ -49,5 +50,17 @@ class UserRepository implements UserRepositoryInterface
         $user->forceFill(['is_admin' => true])->save();
 
         return $user;
+    }
+
+    public function update(User $user, array $data): User
+    {
+        $user->update($data);
+
+        return $user;
+    }
+
+    public function withGoalRemindersEnabled(): LazyCollection
+    {
+        return User::query()->where('goal_reminders_enabled', true)->lazyById(200);
     }
 }

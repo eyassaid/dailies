@@ -7,6 +7,8 @@ use App\Repositories\Contracts\BillRepositoryInterface;
 use App\Repositories\Contracts\DiaryEntryRepositoryInterface;
 use App\Repositories\Contracts\ExpenseRepositoryInterface;
 use App\Repositories\Contracts\GoalRepositoryInterface;
+use App\Repositories\Contracts\NotificationRepositoryInterface;
+use App\Repositories\Contracts\PushSubscriptionRepositoryInterface;
 use App\Repositories\Contracts\TagRepositoryInterface;
 use App\Repositories\Contracts\TaskRepositoryInterface;
 use App\Repositories\Contracts\UserRepositoryInterface;
@@ -14,6 +16,8 @@ use App\Repositories\Eloquent\BillRepository;
 use App\Repositories\Eloquent\DiaryEntryRepository;
 use App\Repositories\Eloquent\ExpenseRepository;
 use App\Repositories\Eloquent\GoalRepository;
+use App\Repositories\Eloquent\NotificationRepository;
+use App\Repositories\Eloquent\PushSubscriptionRepository;
 use App\Repositories\Eloquent\TagRepository;
 use App\Repositories\Eloquent\TaskRepository;
 use App\Repositories\Eloquent\UserRepository;
@@ -29,6 +33,8 @@ class RepositoryServiceProvider extends ServiceProvider
         BillRepositoryInterface::class => BillRepository::class,
         ExpenseRepositoryInterface::class => ExpenseRepository::class,
         TaskRepositoryInterface::class => TaskRepository::class,
+        PushSubscriptionRepositoryInterface::class => PushSubscriptionRepository::class,
+        NotificationRepositoryInterface::class => NotificationRepository::class,
     ];
 
     public function register(): void

@@ -6,10 +6,14 @@ import { Menu, X } from 'lucide-vue-next'
 import AppSidebar from '@/components/layout/AppSidebar.vue'
 import AppBottomNav from '@/components/layout/AppBottomNav.vue'
 import AppLogo from '@/components/common/AppLogo.vue'
+import NotificationBell from '@/components/notifications/NotificationBell.vue'
+import { useNotificationPolling } from '@/composables/useNotificationPolling'
 
 const route = useRoute()
 const mobileOpen = ref(false)
 const { t } = useI18n()
+
+useNotificationPolling() // unread badge on the bell and in the sidebar
 
 // Close the drawer whenever the page changes
 watch(
@@ -39,6 +43,7 @@ watch(
         <Menu class="size-5" aria-hidden="true" />
       </button>
       <RouterLink :to="{ name: 'dashboard' }"><AppLogo /></RouterLink>
+      <NotificationBell class="ms-auto -me-2" />
     </header>
 
     <!-- Mobile drawer -->

@@ -16,4 +16,10 @@ class UserPolicy
     {
         return $user->is_admin;
     }
+
+    /** Reminder settings are personal: only the account itself manages them. */
+    public function manageReminders(User $user, User $target): bool
+    {
+        return $user->id === $target->id;
+    }
 }

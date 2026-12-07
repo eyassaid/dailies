@@ -4,6 +4,7 @@ namespace App\Repositories\Contracts;
 
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\LazyCollection;
 
 interface UserRepositoryInterface
 {
@@ -22,4 +23,13 @@ interface UserRepositoryInterface
     public function updateForAdmin(User $user, array $data): User;
 
     public function promoteToAdmin(User $user): User;
+
+    public function update(User $user, array $data): User;
+
+    /**
+     * Every user who turned the daily goal reminder on, streamed in chunks.
+     *
+     * @return LazyCollection<int, User>
+     */
+    public function withGoalRemindersEnabled(): LazyCollection;
 }
