@@ -30,14 +30,6 @@ if [ ! -f storage/oauth-private.key ]; then
   php artisan passport:keys --force
 fi
 
-# Web Push keys for the goal reminders. Generated once: a new pair would invalidate every
-# device that already subscribed.
-if ! grep -q '^VAPID_PUBLIC_KEY=..' .env; then
-  echo "Generating Web Push (VAPID) keys..."
-  sed -i '/^VAPID_PUBLIC_KEY=/d; /^VAPID_PRIVATE_KEY=/d' .env
-  php artisan webpush:vapid | grep '^VAPID_' >> .env
-fi
-
 php artisan migrate --force
 
 # Passport needs a personal access client before createToken() can issue tokens.

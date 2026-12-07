@@ -4,7 +4,6 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
-use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,12 +14,9 @@ use Laravel\Passport\Contracts\OAuthenticatable;
 use Laravel\Passport\HasApiTokens;
 
 // is_admin is deliberately not fillable: it is only granted by the users:make-admin command
-#[Fillable([
-    'name', 'email', 'password', 'bills_approved_at', 'storage_quota',
-    'goal_reminders_enabled', 'goal_reminder_time', 'timezone', 'locale', 'goal_reminder_last_on',
-])]
+#[Fillable(['name', 'email', 'password', 'bills_approved_at', 'storage_quota'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable implements HasLocalePreference, OAuthenticatable
+class User extends Authenticatable implements OAuthenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
@@ -32,10 +28,6 @@ class User extends Authenticatable implements HasLocalePreference, OAuthenticata
     protected $attributes = [
         'is_admin' => false,
         'storage_quota' => self::DEFAULT_STORAGE_QUOTA,
-        'goal_reminders_enabled' => false,
-        'goal_reminder_time' => '20:00',
-        'timezone' => 'UTC',
-        'locale' => 'en',
     ];
 
     /**
@@ -51,20 +43,7 @@ class User extends Authenticatable implements HasLocalePreference, OAuthenticata
             'is_admin' => 'boolean',
             'bills_approved_at' => 'datetime',
             'storage_quota' => 'integer',
-            'goal_reminders_enabled' => 'boolean',
         ];
-    }
-
-    /** Notifications (goal reminders) are written in the language the user last saved. */
-    public function preferredLocale(): string
-    {
-        return $this->locale ?? 'en';
-    }
-
-    /** Browsers/devices that accepted push notifications. */
-    public function pushSubscriptions(): HasMany
-    {
-        return $this->hasMany(PushSubscription::class);
     }
 
     /** Admins always can; everyone else needs an admin's approval. */

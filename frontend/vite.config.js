@@ -65,8 +65,6 @@ export default defineConfig({
         // Never answer API/OAuth requests from the cache
         navigateFallbackDenylist: [/^\/api\//, /^\/oauth\//],
         cleanupOutdatedCaches: true,
-        // Push notification handlers (goal reminders), served from public/
-        importScripts: ["push-sw.js"],
       },
     }),
   ],

@@ -78,12 +78,6 @@ export default [
     meta: { requiresAuth: true, titleKey: 'nav.bills' },
   },
   {
-    path: '/notifications',
-    name: 'notifications',
-    component: () => import('@/views/notifications/NotificationListView.vue'),
-    meta: { requiresAuth: true, titleKey: 'nav.notifications' },
-  },
-  {
     path: '/admin/users',
     name: 'admin-users',
     component: () => import('@/views/admin/AdminUserListView.vue'),

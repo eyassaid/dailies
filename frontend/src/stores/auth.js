@@ -10,8 +10,6 @@ import { useExpenseStore } from '@/stores/expenses'
 import { useTaskStore } from '@/stores/tasks'
 import { useSummaryStore } from '@/stores/summary'
 import { useAdminUserStore } from '@/stores/adminUsers'
-import { useNotificationStore } from '@/stores/notifications'
-import { useReminderStore } from '@/stores/reminders'
 
 export const useAuthStore = defineStore('auth', () => {
   // State
@@ -47,8 +45,6 @@ export const useAuthStore = defineStore('auth', () => {
       useTaskStore(),
       useSummaryStore(),
       useAdminUserStore(),
-      useNotificationStore(),
-      useReminderStore(),
     ]) {
       store.$reset()
     }
@@ -95,11 +91,6 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function logout() {
     try {
-      // This device must stop receiving this account's reminders (needs the token, so first).
-      // Best effort: a push failure must never keep the user signed in.
-      await useReminderStore()
-        .disablePush()
-        .catch((e) => console.warn('Could not turn off push notifications on logout', e))
       await authService.logout()
     } finally {
       clearSession()
