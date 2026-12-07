@@ -184,8 +184,8 @@ return [
         'max_target' => [
             'gte' => 'The maximum must be at least the minimum.',
         ],
-        'due' => [
-            'in' => 'A task can only be planned for today or tomorrow.',
+        'due_date' => [
+            'after_or_equal' => "A task can't be due in the past.",
         ],
     ],
 

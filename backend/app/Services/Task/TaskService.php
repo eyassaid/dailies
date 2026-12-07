@@ -6,7 +6,6 @@ use App\Models\Task;
 use App\Models\User;
 use App\Repositories\Contracts\TaskRepositoryInterface;
 use App\Support\ClientDate;
-use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
@@ -37,7 +36,7 @@ class TaskService
 
     public function create(User $user, array $data): Task
     {
-        $due = $this->dueDate($data['due'], ClientDate::parse($data['date'] ?? null));
+        $due = $data['due_date'];
 
         return $this->tasks->create($user, [
             'title' => $data['title'],
@@ -47,16 +46,16 @@ class TaskService
     }
 
     /**
-     * Edit, reschedule (today/tomorrow), complete or reopen a task.
+     * Edit, reschedule to another due date, complete or reopen a task.
      */
     public function update(Task $task, array $data): Task
     {
         $today = ClientDate::parse($data['date'] ?? null);
         $attributes = Arr::only($data, ['title']);
 
-        if (isset($data['due'])) {
+        if (isset($data['due_date'])) {
             // A deliberate reschedule is a new plan, not a carry-over
-            $attributes['due_date'] = $attributes['first_due_date'] = $this->dueDate($data['due'], $today);
+            $attributes['due_date'] = $attributes['first_due_date'] = $data['due_date'];
         }
 
         if (array_key_exists('completed', $data)) {
@@ -77,10 +76,5 @@ class TaskService
     public function delete(Task $task): void
     {
         $this->tasks->delete($task);
-    }
-
-    private function dueDate(string $due, CarbonImmutable $today): string
-    {
-        return ($due === 'tomorrow' ? $today->addDay() : $today)->toDateString();
     }
 }

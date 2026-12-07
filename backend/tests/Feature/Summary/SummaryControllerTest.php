@@ -92,7 +92,7 @@ class SummaryControllerTest extends TestCase
             ->assertJsonPath('data.tasks.best_day', ['date' => '2026-12-02', 'completed' => 2])
             ->assertJsonPath('data.tasks.daily.3', ['date' => '2026-12-02', 'completed' => 2, 'future' => false])
             ->assertJsonPath('data.tasks.open_today', 2)
-            ->assertJsonPath('data.tasks.open_tomorrow', 1)
+            ->assertJsonPath('data.tasks.open_upcoming', 1)
             ->assertJsonPath('data.tasks.carried_over', 1);
     }
 

@@ -38,7 +38,7 @@ class TaskServiceTest extends TestCase
         (new TaskService($repository))->list(new User, ['status' => 'completed', 'per_page' => '10']);
     }
 
-    public function test_create_turns_today_or_tomorrow_into_a_date(): void
+    public function test_create_plans_the_task_for_its_due_date(): void
     {
         $user = new User;
         $repository = Mockery::mock(TaskRepositoryInterface::class);
@@ -49,7 +49,7 @@ class TaskServiceTest extends TestCase
         ])->andReturn(new Task);
 
         (new TaskService($repository))->create($user, [
-            'title' => 'Plan trip', 'due' => 'tomorrow', 'date' => '2026-12-31',
+            'title' => 'Plan trip', 'due_date' => '2027-01-01', 'date' => '2026-12-31',
         ]);
     }
 

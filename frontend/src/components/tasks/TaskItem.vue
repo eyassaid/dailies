@@ -7,7 +7,7 @@ import BaseIconButton from '@/components/common/BaseIconButton.vue'
 
 const props = defineProps({
   task: { type: Object, required: true },
-  isToday: { type: Boolean, default: true }, // which section it sits in (for the move action)
+  isToday: { type: Boolean, default: true }, // due today: the move action pushes it to tomorrow
 })
 const emit = defineEmits(['complete', 'move', 'edit', 'delete'])
 const { t } = useI18n()

@@ -74,8 +74,8 @@ const taskHint = computed(() => {
 const openHint = computed(() => {
   const data = tasks.value
   if (!data) return ''
-  const tomorrow = t('summary.kpi.tomorrow', { n: data.open_tomorrow })
-  return data.carried_over ? t('summary.kpi.carriedOver', { hint: tomorrow, n: data.carried_over }) : tomorrow
+  const upcoming = t('summary.kpi.upcoming', { n: data.open_upcoming })
+  return data.carried_over ? t('summary.kpi.carriedOver', { hint: upcoming, n: data.carried_over }) : upcoming
 })
 const goalHint = computed(() => {
   const g = goals.value
@@ -93,7 +93,7 @@ const frequencyRates = computed(() =>
   frequencies().map((f) => ({ ...f, ...goals.value?.by_frequency[f.value] })).filter((f) => f.goals),
 )
 
-const isEmpty = computed(() => data.value && !goals.value.goals && !tasks.value.completed && !tasks.value.open_today && !tasks.value.open_tomorrow)
+const isEmpty = computed(() => data.value && !goals.value.goals && !tasks.value.completed && !tasks.value.open_today && !tasks.value.open_upcoming)
 </script>
 
 <template>

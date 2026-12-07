@@ -1,5 +1,4 @@
 <script setup>
-import { computed } from 'vue'
 import { CircleAlert } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import { useTaskStore } from '@/stores/tasks'
@@ -7,7 +6,6 @@ import { useForm } from '@/composables/useForm'
 import BaseModal from '@/components/common/BaseModal.vue'
 import BaseInput from '@/components/common/BaseInput.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
-import BaseSegmentedControl from '@/components/common/BaseSegmentedControl.vue'
 
 const props = defineProps({
   task: { type: Object, required: true },
@@ -19,14 +17,9 @@ const taskStore = useTaskStore()
 const { t } = useI18n()
 const form = useForm({
   title: props.task.title,
-  due: props.task.due_date > props.date ? 'tomorrow' : 'today',
+  due_date: props.task.due_date < props.date ? props.date : props.task.due_date,
 })
 const { fields, errors, message, processing } = form
-
-const dueOptions = computed(() => [
-  { value: 'today', label: t('tasks.today') },
-  { value: 'tomorrow', label: t('tasks.tomorrow') },
-])
 
 const handleSubmit = async () => {
   try {
@@ -47,11 +40,7 @@ const handleSubmit = async () => {
         <CircleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" /> {{ message }}
       </div>
       <BaseInput id="task-edit-title" v-model="fields.title" :label="t('tasks.form.task')" maxlength="255" :error="errors.title" />
-      <div>
-        <span class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">{{ t('tasks.when') }}</span>
-        <BaseSegmentedControl v-model="fields.due" :options="dueOptions" :label="t('tasks.when')" />
-        <p v-if="errors.due" class="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">{{ errors.due[0] }}</p>
-      </div>
+      <BaseInput id="task-edit-due-date" v-model="fields.due_date" type="date" :label="t('tasks.dueDate')" :min="date" required :error="errors.due_date" />
     </form>
     <template #footer>
       <BaseButton variant="secondary" @click="emit('close')">{{ t('common.cancel') }}</BaseButton>

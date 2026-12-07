@@ -22,7 +22,7 @@ class SummaryResource extends JsonResource
                 'per_day_average' => $tasks['per_day_average'],
                 'best_day' => $tasks['best_day'],
                 'open_today' => $tasks['open_today'],
-                'open_tomorrow' => $tasks['open_tomorrow'],
+                'open_upcoming' => $tasks['open_upcoming'],
                 'carried_over' => $tasks['carried_over'],
                 'daily' => $tasks['daily'],
             ],

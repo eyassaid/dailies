@@ -34,11 +34,11 @@ class TaskControllerTest extends TestCase
         $this->postJson('/api/tasks', [])->assertUnauthorized();
     }
 
-    public function test_user_can_add_a_task_for_today_or_tomorrow(): void
+    public function test_user_can_add_a_task_with_a_due_date(): void
     {
         Passport::actingAs($this->user);
 
-        $this->postJson('/api/tasks', ['title' => 'Call mom', 'due' => 'today', 'date' => '2026-12-04'])
+        $this->postJson('/api/tasks', ['title' => 'Call mom', 'due_date' => '2026-12-04', 'date' => '2026-12-04'])
             ->assertCreated()
             ->assertJsonPath('data.title', 'Call mom')
             ->assertJsonMissingPath('data.description')
@@ -46,29 +46,37 @@ class TaskControllerTest extends TestCase
             ->assertJsonPath('data.carried_over_from', null)
             ->assertJsonPath('data.completed', false);
 
-        $this->postJson('/api/tasks', ['title' => 'Buy milk', 'due' => 'tomorrow', 'date' => '2026-12-04'])
+        $this->postJson('/api/tasks', ['title' => 'Book flights', 'due_date' => '2027-03-15', 'date' => '2026-12-04'])
             ->assertCreated()
-            ->assertJsonPath('data.due_date', '2026-12-05');
+            ->assertJsonPath('data.due_date', '2027-03-15');
     }
 
-    public function test_due_date_follows_the_users_local_day(): void
+    public function test_past_is_judged_by_the_users_local_day(): void
     {
         Passport::actingAs($this->user);
 
-        // Server is on Dec 4, the user is already on Dec 5
-        $this->postJson('/api/tasks', ['title' => 'Late night', 'due' => 'today', 'date' => '2026-12-05'])
-            ->assertCreated()
-            ->assertJsonPath('data.due_date', '2026-12-05');
-    }
-
-    public function test_tasks_can_only_be_planned_for_today_or_tomorrow(): void
-    {
-        Passport::actingAs($this->user);
-
-        $this->postJson('/api/tasks', ['due' => 'next-week', 'date' => '2026-12-20'])
+        // Server is on Dec 4, the user is already on Dec 5: Dec 4 is in the past for them
+        $this->postJson('/api/tasks', ['title' => 'Late night', 'due_date' => '2026-12-04', 'date' => '2026-12-05'])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['title', 'due', 'date'])
-            ->assertJsonPath('errors.due.0', 'A task can only be planned for today or tomorrow.');
+            ->assertJsonValidationErrors(['due_date']);
+
+        $this->postJson('/api/tasks', ['title' => 'Late night', 'due_date' => '2026-12-05', 'date' => '2026-12-05'])
+            ->assertCreated()
+            ->assertJsonPath('data.due_date', '2026-12-05');
+    }
+
+    public function test_tasks_cannot_be_due_in_the_past(): void
+    {
+        Passport::actingAs($this->user);
+
+        $this->postJson('/api/tasks', ['due_date' => '2026-12-03', 'date' => '2026-12-04'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['title', 'due_date'])
+            ->assertJsonPath('errors.due_date.0', "A task can't be due in the past.");
+
+        $this->postJson('/api/tasks', ['title' => 'x', 'due_date' => 'next-week', 'date' => '2026-12-20'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['due_date', 'date']);
     }
 
     public function test_open_list_shows_only_own_unfinished_tasks_soonest_first(): void
@@ -146,10 +154,10 @@ class TaskControllerTest extends TestCase
         $task->update(['due_date' => '2026-12-04']); // was carried over
         Passport::actingAs($this->user);
 
-        $this->patchJson("/api/tasks/{$task->id}", ['title' => 'Renamed', 'due' => 'tomorrow', 'date' => '2026-12-04'])
+        $this->patchJson("/api/tasks/{$task->id}", ['title' => 'Renamed', 'due_date' => '2026-12-20', 'date' => '2026-12-04'])
             ->assertOk()
             ->assertJsonPath('data.title', 'Renamed')
-            ->assertJsonPath('data.due_date', '2026-12-05')
+            ->assertJsonPath('data.due_date', '2026-12-20')
             ->assertJsonPath('data.carried_over_from', null); // a deliberate reschedule is a new plan
     }
 

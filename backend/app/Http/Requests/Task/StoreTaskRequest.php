@@ -15,7 +15,8 @@ class StoreTaskRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:255'],
-            'due' => ['required', 'in:today,tomorrow'], // tasks can only be planned for today or tomorrow
+            // Any day from the user's local today onwards
+            'due_date' => ['required', 'date_format:Y-m-d', $this->filled('date') ? 'after_or_equal:date' : 'after_or_equal:yesterday'],
             'date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:yesterday', 'before_or_equal:tomorrow'],
         ];
     }

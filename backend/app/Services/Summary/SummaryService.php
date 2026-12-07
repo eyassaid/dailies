@@ -94,7 +94,7 @@ class SummaryService
             'per_day_average' => $elapsed ? round($completed / count($elapsed), 1) : 0.0,
             'best_day' => $best && $best['completed'] > 0 ? ['date' => $best['date'], 'completed' => $best['completed']] : null,
             'open_today' => $open->filter(fn (Task $t) => $t->due_date->lte($today))->count(),
-            'open_tomorrow' => $open->filter(fn (Task $t) => $t->due_date->gt($today))->count(),
+            'open_upcoming' => $open->filter(fn (Task $t) => $t->due_date->gt($today))->count(),
             'carried_over' => $open->filter(fn (Task $t) => $t->due_date->gt($t->first_due_date))->count(),
             'daily' => $daily,
         ];

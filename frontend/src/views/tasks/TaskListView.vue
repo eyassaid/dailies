@@ -6,7 +6,7 @@ import { Check, ListChecks, PartyPopper, RotateCcw, Trash2 } from 'lucide-vue-ne
 import { useTaskStore } from '@/stores/tasks'
 import { useToastStore } from '@/stores/toasts'
 import { useConfirm } from '@/composables/useConfirm'
-import { addDays, formatDate, formatTime, today } from '@/utils/formatters'
+import { addDays, formatDate, formatDay, formatTime, today } from '@/utils/formatters'
 import TaskComposer from '@/components/tasks/TaskComposer.vue'
 import TaskItem from '@/components/tasks/TaskItem.vue'
 import TaskFormModal from '@/components/tasks/TaskFormModal.vue'
@@ -30,13 +30,31 @@ const view = ref('open')
 const editing = ref(null)
 
 const tomorrow = computed(() => addDays(date.value, 1))
-const todayTasks = computed(() => items.value.filter((t) => t.due_date <= date.value))
-const tomorrowTasks = computed(() => items.value.filter((t) => t.due_date > date.value))
 
-const sections = computed(() => [
-  { key: 'today', title: t('tasks.today'), subtitle: formatDate(date.value), tasks: todayTasks.value, isToday: true, empty: t('tasks.todayEmpty') },
-  { key: 'tomorrow', title: t('tasks.tomorrow'), subtitle: formatDate(tomorrow.value), tasks: tomorrowTasks.value, isToday: false, empty: t('tasks.tomorrowEmpty') },
-])
+const sectionTitle = (day) => {
+  if (day === date.value) return t('tasks.today')
+  if (day === tomorrow.value) return t('tasks.tomorrow')
+  return formatDay(day, { weekday: 'long' })
+}
+
+// One section per due date (items are sorted soonest first). Today is always shown;
+// anything due before today is treated as today (the server carries it over anyway).
+const sections = computed(() => {
+  const groups = new Map([[date.value, []]])
+  for (const task of items.value) {
+    const day = task.due_date < date.value ? date.value : task.due_date
+    if (!groups.has(day)) groups.set(day, [])
+    groups.get(day).push(task)
+  }
+  return [...groups].map(([day, tasks]) => ({
+    key: day,
+    title: sectionTitle(day),
+    subtitle: formatDate(day),
+    tasks,
+    isToday: day === date.value,
+    empty: t('tasks.todayEmpty'),
+  }))
+})
 
 const viewOptions = computed(() => [
   { value: 'open', label: items.value.length ? t('tasks.todoCount', { n: items.value.length }) : t('tasks.todo') },
@@ -75,10 +93,11 @@ const handleReopen = async (task, fromUndo = false) => {
   }
 }
 
-const handleMove = async (task, due) => {
+const handleMove = async (task, target) => {
+  const due_date = target === 'tomorrow' ? tomorrow.value : date.value
   try {
-    await taskStore.update(task.id, { due, date: date.value })
-    toast.success(due === 'tomorrow' ? t('tasks.movedTomorrow') : t('tasks.movedToday'))
+    await taskStore.update(task.id, { due_date, date: date.value })
+    toast.success(target === 'tomorrow' ? t('tasks.movedTomorrow') : t('tasks.movedToday'))
   } catch (e) {
     toast.error(e.message)
   }

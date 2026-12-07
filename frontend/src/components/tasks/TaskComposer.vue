@@ -1,11 +1,10 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Plus } from 'lucide-vue-next'
+import { CalendarDays, Plus } from 'lucide-vue-next'
 import { useTaskStore } from '@/stores/tasks'
 import { useForm } from '@/composables/useForm'
 import BaseButton from '@/components/common/BaseButton.vue'
-import BaseSegmentedControl from '@/components/common/BaseSegmentedControl.vue'
 
 const props = defineProps({
   date: { type: String, required: true }, // the user's local today
@@ -14,23 +13,18 @@ const emit = defineEmits(['created'])
 
 const taskStore = useTaskStore()
 const { t } = useI18n()
-const form = useForm({ title: '', due: 'today' })
+const form = useForm({ title: '', due_date: props.date })
 const { fields, errors, message, processing } = form
 
 const titleInput = ref(null)
 
-const dueOptions = computed(() => [
-  { value: 'today', label: t('tasks.today') },
-  { value: 'tomorrow', label: t('tasks.tomorrow') },
-])
-
 const handleSubmit = async () => {
-  if (!fields.title.trim()) return
+  if (!fields.title.trim() || !fields.due_date) return
   try {
     const task = await form.submit((values) =>
       taskStore.create({ ...values, title: values.title.trim(), date: props.date }),
     )
-    // Keep the chosen day so several tasks can be added in a row
+    // Keep the chosen due date so several tasks can be added in a row
     fields.title = ''
     titleInput.value?.focus()
     emit('created', task)
@@ -62,15 +56,24 @@ const handleSubmit = async () => {
     </div>
 
 
-    <p v-if="errors.title || errors.due || message" class="mt-2 ps-9 text-xs font-medium text-rose-600 dark:text-rose-400">
-      {{ errors.title?.[0] || errors.due?.[0] || message }}
+    <p v-if="errors.title || errors.due_date || message" class="mt-2 ps-9 text-xs font-medium text-rose-600 dark:text-rose-400">
+      {{ errors.title?.[0] || errors.due_date?.[0] || message }}
     </p>
 
     <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 dark:border-white/5 pt-4">
-      <div class="flex items-center gap-3">
-        <BaseSegmentedControl v-model="fields.due" :options="dueOptions" :label="t('tasks.when')" />
-      </div>
-      <BaseButton type="submit" :icon="Plus" :loading="processing" :disabled="!fields.title.trim()">{{ t('tasks.add') }}</BaseButton>
+      <label class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+        <CalendarDays class="size-4 text-slate-400 dark:text-slate-500" aria-hidden="true" />
+        <span>{{ t('tasks.dueDate') }}</span>
+        <input
+          v-model="fields.due_date"
+          type="date"
+          required
+          :min="date"
+          :aria-invalid="!!errors.due_date"
+          class="h-9 rounded-lg border-0 bg-white dark:bg-white/5 px-2.5 text-sm text-slate-900 dark:text-white shadow-sm ring-1 ring-inset ring-slate-300 dark:ring-white/15 focus:ring-2 focus:ring-inset focus:ring-brand-600 focus:outline-none"
+        />
+      </label>
+      <BaseButton type="submit" :icon="Plus" :loading="processing" :disabled="!fields.title.trim() || !fields.due_date">{{ t('tasks.add') }}</BaseButton>
     </div>
   </form>
 </template>

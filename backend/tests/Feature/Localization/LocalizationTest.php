@@ -54,9 +54,9 @@ class LocalizationTest extends TestCase
     {
         Passport::actingAs(User::factory()->create());
 
-        $this->postJson('/api/tasks', ['title' => 'Call mom', 'due' => 'next-week'], ['Accept-Language' => 'ar'])
+        $this->postJson('/api/tasks', ['title' => 'Call mom', 'due_date' => '2020-01-01'], ['Accept-Language' => 'ar'])
             ->assertUnprocessable()
-            ->assertJsonPath('errors.due.0', 'يمكن جدولة المهمة لليوم أو للغد فقط.');
+            ->assertJsonPath('errors.due_date.0', 'لا يمكن أن يكون موعد المهمة في الماضي.');
 
         $this->postJson('/api/goals', ['title' => 'Read', 'frequency' => 'daily', 'min_target' => 5, 'max_target' => 2], ['Accept-Language' => 'ar'])
             ->assertUnprocessable()

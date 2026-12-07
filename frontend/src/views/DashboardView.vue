@@ -40,7 +40,7 @@ const todayLong = computed(() => formatToday())
 // Open tasks for today (unfinished ones from earlier days are carried over by the server)
 const date = today()
 const todayTasks = computed(() => tasks.value.filter((task) => task.due_date <= date))
-const tomorrowCount = computed(() => tasks.value.length - todayTasks.value.length)
+const upcomingCount = computed(() => tasks.value.length - todayTasks.value.length)
 
 // Brief "ticked" state so the check is visible before the row leaves the list
 const ticking = ref([])
@@ -95,7 +95,7 @@ onMounted(() => {
       <BaseStatCard
         :label="t('dashboard.tasksToday')"
         :value="todayTasks.length"
-        :hint="t('dashboard.tasksTomorrow', tomorrowCount)"
+        :hint="t('dashboard.tasksUpcoming', upcomingCount)"
         :icon="ListTodo"
         :to="{ name: 'tasks' }"
         :loading="tasksLoading && !tasks.length"
