@@ -2,12 +2,12 @@
 import { computed, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
-import { ArrowRight, CalendarDays, CircleCheck, NotebookPen, Plus, Receipt, Target, Wallet } from 'lucide-vue-next'
+import { ArrowRight, CalendarDays, CircleCheck, NotebookPen, Plus, Receipt, Target } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 import { useDiaryStore } from '@/stores/diary'
 import { useGoalStore } from '@/stores/goals'
-import { useExpenseStore } from '@/stores/expenses'
-import { currentMonth, formatDate, formatMonth, formatMoney, formatToday, ltr, today } from '@/utils/formatters'
+import { useBillStore } from '@/stores/bills'
+import { firstDayOfMonth, formatDate, formatMoney, formatToday, ltr, today } from '@/utils/formatters'
 import { frequencyMeta } from '@/utils/periods'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseCard from '@/components/common/BaseCard.vue'
@@ -21,10 +21,10 @@ const { t } = useI18n()
 
 const diaryStore = useDiaryStore()
 const goalStore = useGoalStore()
-const expenseStore = useExpenseStore()
+const billStore = useBillStore()
 const { items: entries, total: entryCount, loading: entriesLoading, error: entriesError } = storeToRefs(diaryStore)
 const { items: goals, loading: goalsLoading, error: goalsError } = storeToRefs(goalStore)
-const { items: expenses, summary: expenseSummary, loading: expensesLoading, error: expensesError } = storeToRefs(expenseStore)
+const { summary, meta: billMeta, loading: billsLoading, error: billsError } = storeToRefs(billStore)
 
 const greeting = computed(() => {
   const hour = new Date().getHours()
@@ -40,12 +40,14 @@ const goalsMet = computed(() => goals.value.filter((g) => g.current.accomplished
 const topGoals = computed(() =>
   [...goals.value].sort((a, b) => Number(a.current.accomplished) - Number(b.current.accomplished)).slice(0, 6),
 )
+const billCount = computed(() => billMeta.value?.total ?? 0)
 
 onMounted(() => {
   // Each card shows its own error state from its store; failures here are not fatal
   diaryStore.fetchAll({ per_page: 5 }).catch(() => {})
   goalStore.fetchAll({ date: today() }).catch(() => {}) // all frequencies, current period each
-  expenseStore.fetchMonth(currentMonth()).catch(() => {})
+  // Bills stay closed until an admin approves the account
+  if (hasBillAccess.value) billStore.fetchAll({ from: firstDayOfMonth(), to: today(), per_page: 1 }).catch(() => {})
 })
 </script>
 
@@ -79,14 +81,24 @@ onMounted(() => {
         :error="goalsError?.message"
       />
       <BaseStatCard
-        :label="t('dashboard.spentThisMonth')"
-        :value="formatMoney(expenseSummary.total)"
-        :hint="t('dashboard.expensesIn', { month: formatMonth(currentMonth()) }, expenses.length)"
-        :icon="Wallet"
+        v-if="!hasBillAccess"
+        :label="t('dashboard.paidThisMonth')"
+        :value="t('common.noValue')"
+        :hint="t('bills.pending.short')"
+        :icon="Receipt"
         tone="amber"
-        :to="{ name: 'expenses' }"
-        :loading="expensesLoading && !expenseSummary.month"
-        :error="expensesError?.message"
+        :to="{ name: 'bills-pending' }"
+      />
+      <BaseStatCard
+        v-else
+        :label="t('dashboard.paidThisMonth')"
+        :value="formatMoney(summary.total_amount)"
+        :hint="t('dashboard.billsSince', { date: formatDate(firstDayOfMonth()) }, billCount)"
+        :icon="Receipt"
+        tone="amber"
+        :to="{ name: 'bills' }"
+        :loading="billsLoading && !billMeta"
+        :error="billsError?.message"
       />
     </div>
 

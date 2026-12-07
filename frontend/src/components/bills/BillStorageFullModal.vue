@@ -5,7 +5,7 @@ import { CircleAlert, Download, Trash2 } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import { useBillStore } from '@/stores/bills'
 import { useToastStore } from '@/stores/toasts'
-import { formatBytes, formatDate, localDay } from '@/utils/formatters'
+import { formatBytes, formatDate } from '@/utils/formatters'
 import BaseModal from '@/components/common/BaseModal.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BillImage from '@/components/bills/BillImage.vue'
@@ -112,7 +112,7 @@ onMounted(load)
           <p class="truncate text-sm font-medium text-slate-900 dark:text-white">{{ bill.title }}</p>
           <p class="text-xs text-slate-500 dark:text-slate-400">
             <span class="tabular font-semibold text-slate-700 dark:text-slate-200">{{ formatBytes(bill.image_size) }}</span> ·
-            {{ t('bills.added', { date: formatDate(localDay(bill.created_at)) }) }}
+            {{ t('bills.paid', { date: formatDate(bill.paid_on) }) }}
           </p>
         </div>
         <div v-if="confirmingId === bill.id" class="flex shrink-0 items-center gap-2">

@@ -19,13 +19,18 @@ class BillRepository implements BillRepositoryInterface
         if (($filters['sort'] ?? 'latest') === 'largest') {
             $query->orderByDesc('image_size');
         } else {
-            $query->orderByDesc('created_at');
+            $query->orderByDesc('paid_on');
         }
 
         return $query
             ->orderByDesc('id')
             ->paginate($perPage)
             ->withQueryString();
+    }
+
+    public function totalAmountForUser(User $user, array $filters = []): string
+    {
+        return number_format((float) $this->filtered($user, $filters)->sum('amount'), 2, '.', '');
     }
 
     public function storageUsedBy(User $user): int
@@ -67,6 +72,8 @@ class BillRepository implements BillRepositoryInterface
             ->whereBelongsTo($user)
             // Hide expired bills right away, even before the scheduled prune has deleted them
             ->where(fn (Builder $q) => $q->whereNull('expires_on')->orWhereDate('expires_on', '>', today()->toDateString()))
-            ->when($filters['search'] ?? null, fn (Builder $q, string $search) => $q->where('title', 'like', '%'.$search.'%'));
+            ->when($filters['search'] ?? null, fn (Builder $q, string $search) => $q->where('title', 'like', '%'.$search.'%'))
+            ->when($filters['from'] ?? null, fn (Builder $q, string $from) => $q->whereDate('paid_on', '>=', $from))
+            ->when($filters['to'] ?? null, fn (Builder $q, string $to) => $q->whereDate('paid_on', '<=', $to));
     }
 }

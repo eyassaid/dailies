@@ -17,6 +17,8 @@ class IndexBillRequest extends FormRequest
     {
         return [
             'search' => ['nullable', 'string', 'max:255'],
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
             'sort' => ['nullable', Rule::in(BillRepositoryInterface::SORTS)],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ];

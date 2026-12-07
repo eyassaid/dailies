@@ -8,6 +8,7 @@ import { addDays, formatBytes, today } from '@/utils/formatters'
 import { compressImage } from '@/utils/imageCompression'
 import BaseModal from '@/components/common/BaseModal.vue'
 import BaseInput from '@/components/common/BaseInput.vue'
+import BaseTextarea from '@/components/common/BaseTextarea.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BillImage from '@/components/bills/BillImage.vue'
 
@@ -28,7 +29,10 @@ const isEdit = computed(() => !!props.bill)
 
 const form = useForm({
   title: props.draft?.title ?? props.bill?.title ?? '',
+  amount: props.draft?.amount ?? props.bill?.amount ?? '',
+  paid_on: props.draft?.paid_on ?? props.bill?.paid_on ?? today(),
   expires_on: props.draft?.expires_on ?? props.bill?.expires_on ?? '',
+  notes: props.draft?.notes ?? props.bill?.notes ?? '',
   image: null,
 })
 const { fields, errors, message, processing } = form
@@ -118,7 +122,7 @@ onBeforeUnmount(() => {
 })
 
 const save = (values) => {
-  const payload = { ...values, expires_on: values.expires_on || '' }
+  const payload = { ...values, notes: values.notes || '', expires_on: values.expires_on || '' }
   if (!payload.image) delete payload.image // keep the current picture on edit
   return isEdit.value ? billStore.update(props.bill.id, payload) : billStore.create(payload)
 }
@@ -216,6 +220,10 @@ const handleSubmit = async () => {
       </div>
 
       <BaseInput id="bill-title" v-model="fields.title" :label="t('bills.form.whatFor')" :placeholder="t('bills.form.whatForPlaceholder')" :error="errors.title" />
+      <div class="grid gap-5 sm:grid-cols-2">
+        <BaseInput id="bill-amount" v-model="fields.amount" type="number" min="0" step="0.01" :label="t('bills.form.amount')" placeholder="0.00" :error="errors.amount" />
+        <BaseInput id="bill-paid-on" v-model="fields.paid_on" type="date" :label="t('bills.form.paidOn')" :error="errors.paid_on" />
+      </div>
       <BaseInput
         id="bill-expires-on"
         v-model="fields.expires_on"
@@ -225,6 +233,7 @@ const handleSubmit = async () => {
         :hint="t('bills.form.expiresOnHint')"
         :error="errors.expires_on"
       />
+      <BaseTextarea id="bill-notes" v-model="fields.notes" :label="t('bills.form.notes')" :hint="t('common.optional')" :rows="2" :error="errors.notes" />
     </form>
     <template #footer>
       <BaseButton variant="secondary" @click="emit('close')">{{ t('common.cancel') }}</BaseButton>

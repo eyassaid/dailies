@@ -44,13 +44,17 @@ class BillControllerTest extends TestCase
 
         $response = $this->post('/api/bills', [
             'title' => 'Electricity',
+            'amount' => '84.50',
+            'paid_on' => '2026-12-01',
+            'notes' => 'November usage',
             'image' => UploadedFile::fake()->image('receipt.jpg', 600, 800),
         ], ['Accept' => 'application/json']);
 
         $response->assertCreated()
             ->assertJsonPath('data.title', 'Electricity')
-            ->assertJsonMissingPath('data.image_path')
-            ->assertJsonMissingPath('data.amount');
+            ->assertJsonPath('data.amount', '84.50')
+            ->assertJsonPath('data.paid_on', '2026-12-01')
+            ->assertJsonMissingPath('data.image_path');
 
         $bill = Bill::findOrFail($response->json('data.id'));
         Storage::disk(BillService::DISK)->assertExists($bill->image_path);
@@ -63,6 +67,8 @@ class BillControllerTest extends TestCase
 
         $this->post('/api/bills', [
             'title' => 'Electricity',
+            'amount' => '84.50',
+            'paid_on' => '2026-12-01',
             'image' => UploadedFile::fake()->create('receipt.jpg', 300, 'image/jpeg'), // 300 KB
         ], ['Accept' => 'application/json'])
             ->assertCreated()
@@ -82,6 +88,8 @@ class BillControllerTest extends TestCase
 
         $this->post('/api/bills', [
             'title' => 'Too big',
+            'amount' => '1.00',
+            'paid_on' => '2026-12-01',
             'image' => UploadedFile::fake()->create('big.jpg', 200, 'image/jpeg'),
         ], ['Accept' => 'application/json'])
             ->assertUnprocessable()
@@ -123,6 +131,8 @@ class BillControllerTest extends TestCase
         $this->deleteJson("/api/bills/{$bill->id}")->assertForbidden();
         $this->post('/api/bills', [
             'title' => 'Electricity',
+            'amount' => '84.50',
+            'paid_on' => '2026-12-01',
             'image' => UploadedFile::fake()->image('receipt.jpg'),
         ], ['Accept' => 'application/json'])->assertForbidden();
     }
@@ -139,32 +149,36 @@ class BillControllerTest extends TestCase
         Passport::actingAs($this->user);
 
         $this->post('/api/bills', [
+            'amount' => '-5',
             'image' => UploadedFile::fake()->create('virus.pdf', 10, 'application/pdf'),
         ], ['Accept' => 'application/json'])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['title', 'image']);
+            ->assertJsonValidationErrors(['title', 'amount', 'paid_on', 'image']);
     }
 
-    public function test_index_lists_own_bills_newest_upload_first(): void
+    public function test_index_lists_own_bills_with_filtered_total(): void
     {
-        Bill::factory()->for($this->user)->create(['title' => 'Water', 'created_at' => '2026-12-02 10:00:00']);
-        Bill::factory()->for($this->user)->create(['title' => 'Internet', 'created_at' => '2026-12-03 10:00:00']);
-        Bill::factory()->for($this->user)->create(['title' => 'Rent', 'created_at' => '2026-10-01 10:00:00']);
-        Bill::factory()->create(['title' => 'Not mine']);
+        Bill::factory()->for($this->user)->create(['title' => 'Water', 'amount' => 20.25, 'paid_on' => '2026-12-02']);
+        Bill::factory()->for($this->user)->create(['title' => 'Internet', 'amount' => 39.75, 'paid_on' => '2026-12-03']);
+        Bill::factory()->for($this->user)->create(['title' => 'Rent', 'amount' => 900, 'paid_on' => '2026-10-01']);
+        Bill::factory()->create(['amount' => 1000]);
         Passport::actingAs($this->user);
 
         $this->getJson('/api/bills')
             ->assertOk()
             ->assertJsonCount(3, 'data')
+            ->assertJsonPath('summary.total_amount', '960.00');
+
+        $this->getJson('/api/bills?from=2026-12-01&to=2026-12-31')
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
             ->assertJsonPath('data.0.title', 'Internet')
-            ->assertJsonPath('data.2.title', 'Rent')
-            ->assertJsonMissingPath('summary.total_amount')
-            ->assertJsonStructure(['data' => [['id', 'title', 'expires_on', 'image_size', 'image_version', 'created_at']]]);
+            ->assertJsonPath('summary.total_amount', '60.00');
 
         $this->getJson('/api/bills?search=Wat')
             ->assertOk()
             ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.title', 'Water');
+            ->assertJsonPath('summary.total_amount', '20.25');
     }
 
     public function test_user_can_set_an_expiration_date(): void
@@ -174,6 +188,8 @@ class BillControllerTest extends TestCase
 
         $response = $this->post('/api/bills', [
             'title' => 'Insurance',
+            'amount' => '120.00',
+            'paid_on' => '2026-12-01',
             'expires_on' => '2027-01-31',
             'image' => UploadedFile::fake()->image('receipt.jpg'),
         ], ['Accept' => 'application/json']);
@@ -204,15 +220,16 @@ class BillControllerTest extends TestCase
     public function test_index_hides_expired_bills_before_they_are_pruned(): void
     {
         $this->travelTo('2026-12-10 08:00:00');
-        Bill::factory()->for($this->user)->create(['title' => 'Old', 'expires_on' => '2026-12-10']);
-        Bill::factory()->for($this->user)->create(['title' => 'Current', 'expires_on' => '2026-12-11']);
-        Bill::factory()->for($this->user)->create(['title' => 'Forever', 'expires_on' => null]);
+        Bill::factory()->for($this->user)->create(['title' => 'Old', 'amount' => 50, 'expires_on' => '2026-12-10']);
+        Bill::factory()->for($this->user)->create(['title' => 'Current', 'amount' => 30, 'expires_on' => '2026-12-11']);
+        Bill::factory()->for($this->user)->create(['title' => 'Forever', 'amount' => 20, 'expires_on' => null]);
         Passport::actingAs($this->user);
 
         $this->getJson('/api/bills')
             ->assertOk()
             ->assertJsonCount(2, 'data')
-            ->assertJsonMissing(['title' => 'Old']);
+            ->assertJsonMissing(['title' => 'Old'])
+            ->assertJsonPath('summary.total_amount', '50.00');
     }
 
     public function test_owner_can_fetch_bill_image(): void
@@ -248,9 +265,9 @@ class BillControllerTest extends TestCase
         $originalPath = $bill->image_path;
         Passport::actingAs($this->user);
 
-        $this->putJson("/api/bills/{$bill->id}", ['title' => 'Renamed'])
+        $this->putJson("/api/bills/{$bill->id}", ['amount' => '10.00'])
             ->assertOk()
-            ->assertJsonPath('data.title', 'Renamed');
+            ->assertJsonPath('data.amount', '10.00');
 
         $this->assertSame($originalPath, $bill->fresh()->image_path);
         Storage::disk(BillService::DISK)->assertExists($originalPath);

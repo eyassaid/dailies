@@ -22,8 +22,11 @@ class BillController extends Controller
     {
         $this->authorize('viewAny', Bill::class);
 
-        return BillResource::collection($this->bills->paginate($request->user(), $request->validated()))
+        $filters = $request->validated();
+
+        return BillResource::collection($this->bills->paginate($request->user(), $filters))
             ->additional(['summary' => [
+                'total_amount' => $this->bills->totalAmount($request->user(), $filters),
                 'storage' => $this->bills->storageUsage($request->user()),
             ]]);
     }

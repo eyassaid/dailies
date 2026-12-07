@@ -26,6 +26,11 @@ class BillService
         return $this->repository->paginateForUser($user, $filters, $perPage);
     }
 
+    public function totalAmount(User $user, array $filters): string
+    {
+        return $this->repository->totalAmountForUser($user, Arr::except($filters, ['per_page', 'page']));
+    }
+
     /**
      * @return array{used: int, quota: int}
      */

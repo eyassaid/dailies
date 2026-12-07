@@ -6,7 +6,6 @@ import { useDiaryStore } from '@/stores/diary'
 import { useTagStore } from '@/stores/tags'
 import { useGoalStore } from '@/stores/goals'
 import { useBillStore } from '@/stores/bills'
-import { useExpenseStore } from '@/stores/expenses'
 import { useTaskStore } from '@/stores/tasks'
 import { useSummaryStore } from '@/stores/summary'
 import { useAdminUserStore } from '@/stores/adminUsers'
@@ -43,7 +42,6 @@ export const useAuthStore = defineStore('auth', () => {
       useTagStore(),
       useGoalStore(),
       useBillStore(),
-      useExpenseStore(),
       useTaskStore(),
       useSummaryStore(),
       useAdminUserStore(),
