@@ -1,7 +1,7 @@
 <script setup>
 import { CalendarDays, Hourglass, Maximize2, Pencil, Trash2 } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
-import { formatDate, formatMoney } from '@/utils/formatters'
+import { formatDate, localDay } from '@/utils/formatters'
 import BillImage from '@/components/bills/BillImage.vue'
 import BaseIconButton from '@/components/common/BaseIconButton.vue'
 
@@ -32,17 +32,13 @@ const { t } = useI18n()
     </button>
 
     <div class="flex flex-1 flex-col p-4">
-      <div class="flex items-start justify-between gap-3">
-        <h3 class="min-w-0 truncate text-sm font-semibold text-slate-900 dark:text-white">{{ bill.title }}</h3>
-        <span class="tabular shrink-0 text-sm font-semibold text-slate-900 dark:text-white">{{ formatMoney(bill.amount) }}</span>
-      </div>
+      <h3 dir="auto" class="min-w-0 truncate text-sm font-semibold text-slate-900 dark:text-white rtl:text-right">{{ bill.title }}</h3>
       <p class="mt-1 inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-        <CalendarDays class="size-3.5" aria-hidden="true" /> {{ t('bills.paid', { date: formatDate(bill.paid_on) }) }}
+        <CalendarDays class="size-3.5" aria-hidden="true" /> {{ t('bills.added', { date: formatDate(localDay(bill.created_at)) }) }}
       </p>
       <p v-if="bill.expires_on" class="mt-1 inline-flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-300">
         <Hourglass class="size-3.5" aria-hidden="true" /> {{ t('bills.expires', { date: formatDate(bill.expires_on) }) }}
       </p>
-      <p v-if="bill.notes" class="mt-2 line-clamp-2 text-sm text-slate-600 dark:text-slate-300">{{ bill.notes }}</p>
       <div class="mt-auto -me-2 -mb-1 flex justify-end pt-3">
         <BaseIconButton :icon="Pencil" :label="t('bills.edit')" @click="emit('edit', bill)" />
         <BaseIconButton :icon="Trash2" :label="t('bills.delete')" variant="danger" @click="emit('delete', bill)" />

@@ -1,7 +1,7 @@
 <script setup>
 import { Pencil, Trash2 } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
-import { formatDate, formatMoney } from '@/utils/formatters'
+import { formatDate, localDay } from '@/utils/formatters'
 import BillImage from '@/components/bills/BillImage.vue'
 import BaseIconButton from '@/components/common/BaseIconButton.vue'
 
@@ -19,11 +19,7 @@ const { t } = useI18n()
         <thead class="bg-slate-50 dark:bg-white/5">
           <tr>
             <th scope="col" class="py-3 ps-5 pe-3 text-start text-xs font-semibold tracking-wide text-slate-500 dark:text-slate-400 uppercase">{{ t('bills.colBill') }}</th>
-            <th scope="col" class="hidden px-3 py-3 text-start text-xs font-semibold tracking-wide text-slate-500 dark:text-slate-400 uppercase md:table-cell">
-              {{ t('bills.colNotes') }}
-            </th>
-            <th scope="col" class="px-3 py-3 text-start text-xs font-semibold tracking-wide text-slate-500 dark:text-slate-400 uppercase">{{ t('bills.colPaidOn') }}</th>
-            <th scope="col" class="px-3 py-3 text-end text-xs font-semibold tracking-wide text-slate-500 dark:text-slate-400 uppercase">{{ t('bills.colAmount') }}</th>
+            <th scope="col" class="px-3 py-3 text-start text-xs font-semibold tracking-wide text-slate-500 dark:text-slate-400 uppercase">{{ t('bills.colAdded') }}</th>
             <th scope="col" class="py-3 ps-3 pe-5"><span class="sr-only">{{ t('common.actions') }}</span></th>
           </tr>
         </thead>
@@ -45,9 +41,7 @@ const { t } = useI18n()
                 </div>
               </div>
             </td>
-            <td class="hidden max-w-xs truncate px-3 py-3 text-slate-500 dark:text-slate-400 md:table-cell">{{ bill.notes || '—' }}</td>
-            <td class="px-3 py-3 whitespace-nowrap text-slate-600 dark:text-slate-300">{{ formatDate(bill.paid_on) }}</td>
-            <td class="tabular px-3 py-3 text-end font-semibold whitespace-nowrap text-slate-900 dark:text-white">{{ formatMoney(bill.amount) }}</td>
+            <td class="px-3 py-3 whitespace-nowrap text-slate-600 dark:text-slate-300">{{ formatDate(localDay(bill.created_at)) }}</td>
             <td class="py-3 ps-3 pe-5">
               <div class="flex justify-end">
                 <BaseIconButton :icon="Pencil" :label="t('bills.edit')" @click="emit('edit', bill)" />

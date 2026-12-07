@@ -3,12 +3,12 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { CalendarDays, FileText, LayoutGrid, List, Plus, Receipt, Search, SearchX, Wallet, X } from 'lucide-vue-next'
+import { FileText, LayoutGrid, List, Plus, Receipt, Search, SearchX, X } from 'lucide-vue-next'
 import { useBillStore } from '@/stores/bills'
 import { useToastStore } from '@/stores/toasts'
 import { useDebouncedFn } from '@/composables/useDebouncedFn'
 import { useConfirm } from '@/composables/useConfirm'
-import { formatDate, formatMoney } from '@/utils/formatters'
+import { formatDate, localDay } from '@/utils/formatters'
 import BillCard from '@/components/bills/BillCard.vue'
 import BillTable from '@/components/bills/BillTable.vue'
 import BillFormModal from '@/components/bills/BillFormModal.vue'
@@ -43,7 +43,7 @@ const viewOptions = computed(() => [
 ])
 
 // Local UI state
-const filters = reactive({ search: '', from: '', to: '' })
+const filters = reactive({ search: '' })
 const page = ref(1)
 const view = ref('grid')
 const formOpen = ref(false)
@@ -55,7 +55,7 @@ const draft = ref(null) // form fields kept while the user frees up storage
 const storage = computed(() => summary.value.storage)
 const storageFull = computed(() => !!storage.value && storage.value.used >= storage.value.quota)
 
-const hasFilters = computed(() => !!(filters.search || filters.from || filters.to))
+const hasFilters = computed(() => !!filters.search)
 const count = computed(() => meta.value?.total ?? items.value.length)
 const firstLoad = computed(() => loading.value && !meta.value)
 
@@ -64,8 +64,6 @@ const load = () =>
     .fetchAll({
       page: page.value,
       search: filters.search || undefined,
-      from: filters.from || undefined,
-      to: filters.to || undefined,
     })
     .catch(() => {
       // error is exposed through the store's `error` state and rendered below
@@ -78,13 +76,6 @@ watch(
   () => {
     page.value = 1
     debouncedLoad()
-  },
-)
-watch(
-  () => [filters.from, filters.to],
-  () => {
-    page.value = 1
-    load()
   },
 )
 
@@ -119,7 +110,7 @@ const closeForm = () => {
 const onSaved = () => {
   toast.success(editing.value ? t('bills.updated') : t('bills.saved'))
   closeForm()
-  load() // refresh the list order, the total and the storage usage
+  load() // refresh the list order and the storage usage
 }
 
 // The picture didn't fit: keep the form's fields and let the user delete or download pictures
@@ -160,7 +151,7 @@ const handleDelete = async (bill) => {
   }
 }
 
-const clearFilters = () => Object.assign(filters, { search: '', from: '', to: '' })
+const clearFilters = () => Object.assign(filters, { search: '' })
 
 onMounted(() => {
   load()
@@ -179,14 +170,7 @@ onMounted(() => {
       </template>
     </BasePageHeader>
 
-    <div class="mb-6 grid gap-4 sm:grid-cols-3">
-      <BaseStatCard
-        :label="hasFilters ? t('bills.totalFiltered') : t('bills.totalSpent')"
-        :value="formatMoney(summary.total_amount)"
-        :icon="Wallet"
-        tone="amber"
-        :loading="firstLoad"
-      />
+    <div class="mb-6 grid gap-4 sm:grid-cols-2">
       <BaseStatCard
         :label="hasFilters ? t('bills.billsFiltered') : t('bills.billsSaved')"
         :value="count"
@@ -197,7 +181,7 @@ onMounted(() => {
     </div>
 
     <BaseCard class="mb-6">
-      <div class="grid gap-4 md:grid-cols-[1fr_11rem_11rem_auto] md:items-center">
+      <div class="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
         <BaseInput
           id="bill-search"
           v-model="filters.search"
@@ -206,17 +190,6 @@ onMounted(() => {
           hide-label
           :placeholder="t('bills.searchPlaceholder')"
           :icon="Search"
-        />
-        <BaseInput id="bill-from" v-model="filters.from" type="date" :label="t('bills.paidFrom')" hide-label :icon="CalendarDays" :title="t('bills.paidFrom')" />
-        <BaseInput
-          id="bill-to"
-          v-model="filters.to"
-          type="date"
-:label="t('bills.paidTo')"
-          hide-label
-          :icon="CalendarDays"
-          :title="t('bills.paidTo')"
-          :min="filters.from || undefined"
         />
         <BaseSegmentedControl v-model="view" :options="viewOptions" :label="t('bills.layout')" icon-only />
       </div>
@@ -285,14 +258,13 @@ onMounted(() => {
     <BaseModal
       v-if="viewing"
       :title="viewing.title"
-      :description="t('bills.viewDescription', { amount: formatMoney(viewing.amount), date: formatDate(viewing.paid_on) })"
+      :description="t('bills.added', { date: formatDate(localDay(viewing.created_at)) })"
       size="xl"
       @close="viewing = null"
     >
       <div class="h-[65vh] overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-800">
         <BillImage :bill="viewing" fit="contain" />
       </div>
-      <p v-if="viewing.notes" class="mt-4 text-sm text-slate-600 dark:text-slate-300">{{ viewing.notes }}</p>
     </BaseModal>
   </div>
 </template>

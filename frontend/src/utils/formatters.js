@@ -57,6 +57,28 @@ export function formatTime(isoDateTime) {
   return new Date(isoDateTime).toLocaleString(intlLocale(), { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
 }
 
+/** The local "YYYY-MM-DD" day of an ISO timestamp such as created_at. */
+export function localDay(isoDateTime) {
+  return new Date(isoDateTime).toLocaleDateString('en-CA')
+}
+
+/** The current month as "YYYY-MM" (local time). */
+export function currentMonth() {
+  return today().slice(0, 7)
+}
+
+/** "YYYY-MM" shifted by `months`. */
+export function addMonths(month, months) {
+  const [y, m] = month.split('-').map(Number)
+  const date = new Date(y, m - 1 + months, 1)
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
+}
+
+/** "YYYY-MM" as e.g. "December 2026" in the UI language. */
+export function formatMonth(month) {
+  return formatDay(`${month}-01`, { year: 'numeric', month: 'long' })
+}
+
 export function firstDayOfMonth() {
   const now = new Date()
   return new Date(now.getFullYear(), now.getMonth(), 1).toLocaleDateString('en-CA')

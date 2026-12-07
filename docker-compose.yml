@@ -23,10 +23,7 @@ services:
       redis:
         condition: service_healthy
 
-  # Runs Laravel's scheduled tasks (expired bills, goal reminders). A fresh `schedule:run` every
-  # minute, not one long-lived `schedule:work`: Laravel exports .env into the process environment
-  # and child processes keep those values, so under schedule:work every task would keep using the
-  # .env from when the container started (e.g. missing VAPID keys → no push notifications).
+  # Runs Laravel's scheduled tasks (e.g. deleting expired bills).
   scheduler:
     container_name: dailies-scheduler
     build:
@@ -35,9 +32,7 @@ services:
       target: php-fpm
     restart: unless-stopped
     working_dir: /var/www
-    # Waits for the next whole minute in the background so `docker compose stop` (SIGQUIT in this
-    # php-fpm image) ends it at once.
-    command: ["/bin/sh", "-c", "trap 'exit 0' TERM INT QUIT; while true; do php artisan schedule:run --no-interaction; sleep $$((60 - $$(date +%s) % 60)) & wait $$!; done"]
+    command: ["php", "artisan", "schedule:work"]
     volumes:
       - ./backend:/var/www
     networks:
