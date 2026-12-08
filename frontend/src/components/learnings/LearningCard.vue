@@ -3,11 +3,13 @@ import { CalendarDays, Folder, Pencil, Trash2 } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import { formatDate } from '@/utils/formatters'
 import BaseIconButton from '@/components/common/BaseIconButton.vue'
+import BaseHighlight from '@/components/common/BaseHighlight.vue'
 
 defineProps({
   learning: { type: Object, required: true },
   activeTagIds: { type: Array, default: () => [] },
   activeCategory: { type: [Number, String], default: null },
+  highlight: { type: String, default: '' },
 })
 const emit = defineEmits(['tag-click', 'category-click', 'delete'])
 const { t } = useI18n()
@@ -46,9 +48,9 @@ const { t } = useI18n()
     </div>
 
     <h3 dir="auto" class="rtl:text-right mt-2 line-clamp-1 text-base font-semibold text-slate-900 dark:text-white">
-      <RouterLink :to="{ name: 'learning-edit', params: { id: learning.id } }" class="hover:text-brand-700 dark:hover:text-brand-300">{{ learning.title }}</RouterLink>
+      <RouterLink :to="{ name: 'learning-edit', params: { id: learning.id } }" class="hover:text-brand-700 dark:hover:text-brand-300"><BaseHighlight :text="learning.title" :query="highlight" /></RouterLink>
     </h3>
-    <p dir="auto" class="mt-1.5 line-clamp-4 text-sm leading-6 whitespace-pre-line text-slate-600 dark:text-slate-300">{{ learning.body }}</p>
+    <p dir="auto" class="mt-1.5 line-clamp-4 text-sm leading-6 whitespace-pre-line text-slate-600 dark:text-slate-300"><BaseHighlight :text="learning.body" :query="highlight" :excerpt="40" /></p>
 
     <div v-if="learning.tags?.length" class="mt-auto flex flex-wrap gap-1.5 pt-4">
       <button

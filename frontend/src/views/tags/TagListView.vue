@@ -11,6 +11,7 @@ import BaseInput from '@/components/common/BaseInput.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseCard from '@/components/common/BaseCard.vue'
 import BaseBadge from '@/components/common/BaseBadge.vue'
+import BaseHighlight from '@/components/common/BaseHighlight.vue'
 import BaseIconButton from '@/components/common/BaseIconButton.vue'
 import BasePageHeader from '@/components/common/BasePageHeader.vue'
 import BaseSkeleton from '@/components/common/BaseSkeleton.vue'
@@ -187,7 +188,7 @@ onMounted(load)
                   <BaseIconButton :icon="Check" :label="t('tags.saveName')" @click="saveEdit(tag)" />
                   <BaseIconButton :icon="X" :label="t('tags.cancelRename')" @click="cancelEdit" />
                 </form>
-                <BaseBadge v-else color="brand"><bdi>#{{ tag.name }}</bdi></BaseBadge>
+                <BaseBadge v-else color="brand"><bdi>#<BaseHighlight :text="tag.name" :query="search" /></bdi></BaseBadge>
               </td>
               <td class="tabular px-3 py-3 whitespace-nowrap text-slate-600 dark:text-slate-300">
                 {{ t(type === 'learning' ? 'tags.usedInLearnings' : 'tags.usedIn', usageCount(tag)) }}

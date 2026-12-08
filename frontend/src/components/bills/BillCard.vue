@@ -4,9 +4,11 @@ import { useI18n } from 'vue-i18n'
 import { formatDate, localDay } from '@/utils/formatters'
 import BillImage from '@/components/bills/BillImage.vue'
 import BaseIconButton from '@/components/common/BaseIconButton.vue'
+import BaseHighlight from '@/components/common/BaseHighlight.vue'
 
 defineProps({
   bill: { type: Object, required: true },
+  highlight: { type: String, default: '' },
 })
 const emit = defineEmits(['view', 'edit', 'delete'])
 const { t } = useI18n()
@@ -32,7 +34,7 @@ const { t } = useI18n()
     </button>
 
     <div class="flex flex-1 flex-col p-4">
-      <h3 dir="auto" class="min-w-0 truncate text-sm font-semibold text-slate-900 dark:text-white rtl:text-right">{{ bill.title }}</h3>
+      <h3 dir="auto" class="min-w-0 truncate text-sm font-semibold text-slate-900 dark:text-white rtl:text-right"><BaseHighlight :text="bill.title" :query="highlight" /></h3>
       <p class="mt-1 inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
         <CalendarDays class="size-3.5" aria-hidden="true" /> {{ t('bills.added', { date: formatDate(localDay(bill.created_at)) }) }}
       </p>

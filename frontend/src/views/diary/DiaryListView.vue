@@ -179,6 +179,7 @@ onMounted(() => {
           :key="entry.id"
           :entry="entry"
           :active-tag-ids="filters.tags"
+          :highlight="filters.search"
           @tag-click="toggleTag"
           @delete="handleDelete"
         />

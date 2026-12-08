@@ -219,6 +219,7 @@ onMounted(() => {
           :learning="learning"
           :active-tag-ids="filters.tags"
           :active-category="filters.category"
+          :highlight="filters.search"
           @tag-click="toggleTag"
           @category-click="toggleCategory"
           @delete="handleDelete"

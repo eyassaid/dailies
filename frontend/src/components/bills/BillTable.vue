@@ -4,9 +4,11 @@ import { useI18n } from 'vue-i18n'
 import { formatDate, localDay } from '@/utils/formatters'
 import BillImage from '@/components/bills/BillImage.vue'
 import BaseIconButton from '@/components/common/BaseIconButton.vue'
+import BaseHighlight from '@/components/common/BaseHighlight.vue'
 
 defineProps({
   bills: { type: Array, required: true },
+  highlight: { type: String, default: '' },
 })
 const emit = defineEmits(['view', 'edit', 'delete'])
 const { t } = useI18n()
@@ -36,7 +38,7 @@ const { t } = useI18n()
                   <BillImage :bill="bill" />
                 </button>
                 <div class="min-w-0">
-                  <span class="font-medium text-slate-900 dark:text-white">{{ bill.title }}</span>
+                  <span class="font-medium text-slate-900 dark:text-white"><BaseHighlight :text="bill.title" :query="highlight" /></span>
                   <p v-if="bill.expires_on" class="text-xs text-amber-700 dark:text-amber-300">{{ t('bills.expires', { date: formatDate(bill.expires_on) }) }}</p>
                 </div>
               </div>

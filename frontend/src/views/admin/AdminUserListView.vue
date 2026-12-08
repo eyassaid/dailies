@@ -13,6 +13,7 @@ import BaseBadge from '@/components/common/BaseBadge.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseCard from '@/components/common/BaseCard.vue'
 import BaseEmptyState from '@/components/common/BaseEmptyState.vue'
+import BaseHighlight from '@/components/common/BaseHighlight.vue'
 import BaseInput from '@/components/common/BaseInput.vue'
 import BasePageHeader from '@/components/common/BasePageHeader.vue'
 import BasePagination from '@/components/common/BasePagination.vue'
@@ -133,8 +134,8 @@ onMounted(load)
             <tbody class="divide-y divide-slate-100 dark:divide-white/5">
               <tr v-for="user in items" :key="user.id" class="transition-colors hover:bg-slate-50/70 dark:hover:bg-white/5">
                 <td class="py-3 ps-5 pe-3">
-                  <p class="font-medium text-slate-900 dark:text-white">{{ user.name }}</p>
-                  <p class="text-xs text-slate-500 dark:text-slate-400" dir="ltr">{{ user.email }}</p>
+                  <p class="font-medium text-slate-900 dark:text-white"><BaseHighlight :text="user.name" :query="search" /></p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400" dir="ltr"><BaseHighlight :text="user.email" :query="search" /></p>
                 </td>
                 <td class="px-3 py-3 whitespace-nowrap">
                   <BaseBadge v-if="user.is_admin" color="brand"><ShieldCheck class="size-3" aria-hidden="true" /> {{ t('admin.users.admin') }}</BaseBadge>

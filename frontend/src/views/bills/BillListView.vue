@@ -227,12 +227,13 @@ onMounted(() => {
           v-for="bill in items"
           :key="bill.id"
           :bill="bill"
+          :highlight="filters.search"
           @view="viewing = bill"
           @edit="openEdit"
           @delete="handleDelete"
         />
       </div>
-      <BillTable v-else :bills="items" @view="viewing = $event" @edit="openEdit" @delete="handleDelete" />
+      <BillTable v-else :bills="items" :highlight="filters.search" @view="viewing = $event" @edit="openEdit" @delete="handleDelete" />
       <BasePagination :meta="meta" @change="changePage" />
     </div>
 
