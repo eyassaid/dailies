@@ -52,7 +52,8 @@ EXPOSE 80
 FROM node:22-alpine AS frontend-build
 WORKDIR /app
 COPY frontend/package.json frontend/package-lock.json ./
-RUN npm ci
+# Keeps npm's download cache between builds, so a lockfile change doesn't re-download every package
+RUN --mount=type=cache,target=/root/.npm npm ci
 COPY frontend ./
 RUN npm run build
 

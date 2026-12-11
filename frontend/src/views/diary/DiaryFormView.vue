@@ -10,7 +10,7 @@ import { useToastStore } from '@/stores/toasts'
 import { useForm } from '@/composables/useForm'
 import { today } from '@/utils/formatters'
 import BaseInput from '@/components/common/BaseInput.vue'
-import BaseTextarea from '@/components/common/BaseTextarea.vue'
+import BaseRichTextEditor from '@/components/common/BaseRichTextEditor.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseCard from '@/components/common/BaseCard.vue'
 import BasePageHeader from '@/components/common/BasePageHeader.vue'
@@ -42,7 +42,7 @@ const handleSubmit = async () => {
     await form.submit(save)
     toast.success(isEdit.value ? t('diary.updated') : t('diary.saved'))
     tagStore.fetchAll('diary').catch(() => {}) // new tags may have been created; the list page reloads them too
-    router.push({ name: 'diary' })
+    router.push(isEdit.value ? { name: 'diary-detail', params: { id: props.id } } : { name: 'diary' })
   } catch {
     // 422 field errors and other messages are rendered from useForm state
   }
@@ -93,7 +93,7 @@ onMounted(async () => {
           <BaseInput id="entry-title" v-model="fields.title" :label="t('diary.form.title')" :placeholder="t('diary.form.titlePlaceholder')" :error="errors.title" />
           <BaseInput id="entry-date" v-model="fields.entry_date" type="date" :label="t('diary.form.date')" :error="errors.entry_date" />
         </div>
-        <BaseTextarea id="entry-body" v-model="fields.body" :label="t('diary.form.body')" :rows="12" :placeholder="t('diary.form.bodyPlaceholder')" :error="errors.body" />
+        <BaseRichTextEditor id="entry-body" v-model="fields.body" :label="t('diary.form.body')" min-height="18rem" :placeholder="t('diary.form.bodyPlaceholder')" :error="errors.body" />
         <TagInput id="entry-tags" v-model="fields.tags" :suggestions="tagNames" :error="errors.tags" />
       </div>
       <div class="flex flex-col-reverse gap-2 rounded-b-xl border-t border-slate-100 dark:border-white/5 bg-slate-50/70 dark:bg-white/5 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">

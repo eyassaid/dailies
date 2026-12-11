@@ -75,3 +75,27 @@ html:lang(ar) * {
     font-variant-numeric: tabular-nums;
   }
 }
+
+/* ---------- Rich text (diary / learning bodies: editor + view page) ---------- */
+@layer components {
+  .rich-text p { min-height: 1lh; }
+  .rich-text :where(p + p, ul, ol, blockquote) { @apply mt-3; }
+  .rich-text h2 { @apply mt-6 mb-2 text-xl font-semibold text-slate-900 dark:text-white; }
+  .rich-text h3 { @apply mt-5 mb-2 text-lg font-semibold text-slate-900 dark:text-white; }
+  .rich-text strong { @apply font-semibold; }
+  .rich-text ul { @apply list-disc ps-6; }
+  .rich-text ol { @apply list-decimal ps-6; }
+  .rich-text li p { @apply mt-0; }
+  .rich-text blockquote { @apply border-s-4 border-slate-200 ps-4 italic text-slate-600 dark:border-white/15 dark:text-slate-300; }
+  .rich-text hr { @apply my-6 border-slate-200 dark:border-white/10; }
+  .rich-text > :first-child { @apply mt-0; }
+}
+
+/* Rich-text editor placeholder (TipTap marks the empty first paragraph) */
+.tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: inline-start;
+  height: 0;
+  pointer-events: none;
+  @apply text-slate-400 dark:text-slate-500;
+}

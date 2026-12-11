@@ -11,7 +11,7 @@ import { useToastStore } from '@/stores/toasts'
 import { useForm } from '@/composables/useForm'
 import { today } from '@/utils/formatters'
 import BaseInput from '@/components/common/BaseInput.vue'
-import BaseTextarea from '@/components/common/BaseTextarea.vue'
+import BaseRichTextEditor from '@/components/common/BaseRichTextEditor.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseCard from '@/components/common/BaseCard.vue'
 import BaseIconButton from '@/components/common/BaseIconButton.vue'
@@ -45,7 +45,7 @@ const handleSubmit = async () => {
   try {
     await form.submit(save)
     toast.success(isEdit.value ? t('learnings.updated') : t('learnings.saved'))
-    router.push({ name: 'learnings' })
+    router.push(isEdit.value ? { name: 'learning-detail', params: { id: props.id } } : { name: 'learnings' })
   } catch {
     // 422 field errors and other messages are rendered from useForm state
   }
@@ -170,7 +170,7 @@ onMounted(async () => {
           <p v-if="errors.category_id" class="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">{{ errors.category_id[0] }}</p>
         </div>
 
-        <BaseTextarea id="learning-body" v-model="fields.body" :label="t('learnings.form.body')" :rows="10" :placeholder="t('learnings.form.bodyPlaceholder')" :error="errors.body" />
+        <BaseRichTextEditor id="learning-body" v-model="fields.body" :label="t('learnings.form.body')" min-height="16rem" :placeholder="t('learnings.form.bodyPlaceholder')" :error="errors.body" />
         <TagInput id="learning-tags" v-model="fields.tags" :suggestions="tagNames" :error="errors.tags" />
       </div>
       <div class="flex flex-col-reverse gap-2 rounded-b-xl border-t border-slate-100 dark:border-white/5 bg-slate-50/70 dark:bg-white/5 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">

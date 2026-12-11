@@ -26,6 +26,13 @@ export default [
       { path: '', name: 'diary', component: () => import('@/views/diary/DiaryListView.vue'), meta: { titleKey: 'nav.diary' } },
       { path: 'new', name: 'diary-create', component: () => import('@/views/diary/DiaryFormView.vue'), meta: { titleKey: 'pages.newEntry' } },
       {
+        path: ':id',
+        name: 'diary-detail',
+        component: () => import('@/views/diary/DiaryDetailView.vue'),
+        props: true,
+        meta: { titleKey: 'pages.viewEntry' },
+      },
+      {
         path: ':id/edit',
         name: 'diary-edit',
         component: () => import('@/views/diary/DiaryFormView.vue'),
@@ -40,6 +47,13 @@ export default [
     children: [
       { path: '', name: 'learnings', component: () => import('@/views/learnings/LearningListView.vue'), meta: { titleKey: 'nav.learnings' } },
       { path: 'new', name: 'learning-create', component: () => import('@/views/learnings/LearningFormView.vue'), meta: { titleKey: 'pages.newLearning' } },
+      {
+        path: ':id',
+        name: 'learning-detail',
+        component: () => import('@/views/learnings/LearningDetailView.vue'),
+        props: true,
+        meta: { titleKey: 'pages.viewLearning' },
+      },
       {
         path: ':id/edit',
         name: 'learning-edit',

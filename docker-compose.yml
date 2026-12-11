@@ -154,7 +154,8 @@ services:
 
   # Production frontend (built Vue app + PWA service worker, served by nginx). It uses the same
   # host port as the dev server, so run one or the other:
-  #   docker compose stop frontend && docker compose --profile prod up -d --build frontend-prod
+  #   docker compose stop frontend && docker compose --profile prod up -d --build --no-deps frontend-prod
+  # --no-deps matters: without it Compose also rebuilds and restarts the backend app and nginx.
   frontend-prod:
     profiles: ["prod"]
     build:
