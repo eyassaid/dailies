@@ -26,10 +26,9 @@ docker compose up -d --build
 |--------------|------------------------------|
 | Frontend     | http://localhost:5173        |
 | Backend API  | http://localhost:8081/api    |
-| phpMyAdmin   | http://localhost:8080        |
 | MySQL        | `127.0.0.1:3306`             |
 
-All ports are bound to `127.0.0.1` and set in `.env` (`FRONTEND_PORT`, `API_PORT`, `PMA_PORT`, `DB_PORT_HOST`). The frontend container runs `npm install` on its first start, which can take a minute. `setup` can be run again at any time: each step skips what is already done.
+All ports are bound to `127.0.0.1` and set in `.env` (`FRONTEND_PORT`, `API_PORT`, `DB_PORT_HOST`). The frontend container runs `npm install` on its first start, which can take a minute. `setup` can be run again at any time: each step skips what is already done.
 
 Redis (cache for the goal lists) runs on the internal network only.
 
