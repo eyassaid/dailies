@@ -1,6 +1,7 @@
 <script setup>
 import { ListTodo, NotebookPen, Receipt, ShieldCheck, Target } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
+import { APP_VERSION } from '@/utils/constants'
 import AppLogo from '@/components/common/AppLogo.vue'
 import ThemeToggle from '@/components/layout/ThemeToggle.vue'
 import LanguageToggle from '@/components/layout/LanguageToggle.vue'
@@ -30,7 +31,7 @@ const features = [
           <slot />
         </div>
       </div>
-      <p class="text-xs text-slate-400 dark:text-slate-500">© {{ new Date().getFullYear() }} {{ t('app.name') }}</p>
+      <p class="text-xs text-slate-400 dark:text-slate-500">© {{ new Date().getFullYear() }} {{ t('app.name') }} · {{ t('app.version') }} <span dir="ltr">{{ APP_VERSION }}</span></p>
     </div>
 
     <div class="relative hidden overflow-hidden bg-gradient-to-br from-brand-600 via-brand-700 to-violet-800 dark:from-brand-800 dark:via-brand-900 dark:to-violet-950 lg:flex lg:flex-col lg:justify-center lg:px-16 xl:px-24">

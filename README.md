@@ -59,6 +59,14 @@ If your host user's id is not 1000, build with `--build-arg UID=$(id -u) --build
 
 MySQL keeps the passwords its volume was **first** created with. Changing `DB_PASSWORD` in `.env` later does not change them.
 
+### App version
+
+The version at the bottom of the menu and on the sign-in screen comes from `frontend/package.json`, so you can check which release a browser is running. Bump it before committing each update:
+
+```sh
+docker compose exec frontend npm version patch --no-git-tag-version   # 1.0.0 -> 1.0.1
+```
+
 ## Production frontend and mobile app (PWA)
 
 The frontend is a Progressive Web App: on a phone, open the site and choose **Add to Home Screen** (iOS Safari: Share → Add to Home Screen; Android Chrome: the install prompt or ⋮ → Install app). It then opens full-screen like a native app, with a bottom tab bar.

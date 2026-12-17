@@ -3,6 +3,7 @@
 export default {
   app: {
     name: "My Daily",
+    version: "Version",
     description: "Your diary, tasks, goals and bills — organized in one place.",
   },
 

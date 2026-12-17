@@ -8,3 +8,7 @@ export const THEME_KEY = 'theme'
 // localStorage key holding the UI language: 'en' | 'ar'
 // (index.html reads it before first paint to set <html lang dir>)
 export const LOCALE_KEY = 'locale'
+
+// App version shown in the sidebar and on the sign-in screen. Comes from package.json;
+// bump it with every release: npm version patch --no-git-tag-version
+export { version as APP_VERSION } from '../../package.json'

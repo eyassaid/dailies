@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n'
 import { LogOut } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 import { ADMIN_LINKS, WORKSPACE_LINKS, isLinkActive } from '@/utils/navigation'
+import { APP_VERSION } from '@/utils/constants'
 import AppLogo from '@/components/common/AppLogo.vue'
 import ThemeToggle from '@/components/layout/ThemeToggle.vue'
 import LanguageToggle from '@/components/layout/LanguageToggle.vue'
@@ -103,6 +104,7 @@ const handleLogout = async () => {
           <LogOut class="size-4 rtl:-scale-x-100" aria-hidden="true" />
         </button>
       </div>
+      <p class="px-3 pt-1 text-xs text-slate-400 dark:text-slate-500">{{ t('app.version') }} <span dir="ltr">{{ APP_VERSION }}</span></p>
     </div>
   </div>
 </template>
