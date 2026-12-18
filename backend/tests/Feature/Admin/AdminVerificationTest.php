@@ -6,9 +6,12 @@ use App\Mail\Auth\VerificationCodeMail;
 use App\Models\User;
 use App\Services\Auth\VerificationCodeService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Laravel\Passport\Passport;
 use Tests\TestCase;
+use Throwable;
 
 class AdminVerificationTest extends TestCase
 {
@@ -81,6 +84,29 @@ class AdminVerificationTest extends TestCase
             ->assertForbidden()
             ->assertJsonPath('code', 'admin_verification_required');
         $this->getJson('/api/admin/verification')->assertJsonPath('data.unlocked', false);
+    }
+
+    /** Regression: Redis returns stored numbers as strings, which once made a correct code unlock nothing. */
+    public function test_correct_code_unlocks_the_page_on_redis(): void
+    {
+        config(['cache.default' => 'redis']);
+        try {
+            Cache::store('redis')->get('probe');
+        } catch (Throwable) {
+            $this->markTestSkipped('Redis is not reachable.');
+        }
+
+        $tokenId = 'redis-test-'.Str::random(8);
+        $this->actingAsWithToken($this->admin, $tokenId);
+
+        try {
+            $this->postJson('/api/admin/verification/verify', ['code' => $this->sendCode()])
+                ->assertOk()
+                ->assertJsonPath('data.unlocked', true);
+            $this->getJson('/api/admin/users')->assertOk();
+        } finally {
+            Cache::forget('admin-unlocked:'.$tokenId);
+        }
     }
 
     public function test_wrong_code_does_not_unlock(): void

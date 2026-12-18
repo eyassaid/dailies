@@ -61,8 +61,9 @@ class AdminVerificationService
             throw VerificationCodeService::invalidCode();
         }
 
+        // Stored as an array: Redis hands bare numbers back as strings, arrays keep their types
         $until = now()->addSeconds(self::UNLOCK_TTL);
-        Cache::put($this->unlockKey($user), $until->getTimestamp(), $until);
+        Cache::put($this->unlockKey($user), ['until' => $until->getTimestamp()], $until);
 
         return $this->status($user);
     }
@@ -81,9 +82,10 @@ class AdminVerificationService
     protected function unlockedUntil(User $user): ?Carbon
     {
         $tokenId = $this->tokenId($user);
-        $timestamp = $tokenId !== null ? Cache::get('admin-unlocked:'.$tokenId) : null;
+        $entry = $tokenId !== null ? Cache::get('admin-unlocked:'.$tokenId) : null;
+        $timestamp = is_array($entry) && is_numeric($entry['until'] ?? null) ? (int) $entry['until'] : null;
 
-        if (! is_int($timestamp) || $timestamp <= now()->getTimestamp()) {
+        if ($timestamp === null || $timestamp <= now()->getTimestamp()) {
             return null;
         }
 

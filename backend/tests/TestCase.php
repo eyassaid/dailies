@@ -33,7 +33,7 @@ abstract class TestCase extends BaseTestCase
         $this->actingAsWithToken($admin, $tokenId);
 
         $until = now()->addMinutes(15);
-        Cache::put('admin-unlocked:'.$tokenId, $until->getTimestamp(), $until);
+        Cache::put('admin-unlocked:'.$tokenId, ['until' => $until->getTimestamp()], $until);
 
         return $admin;
     }
