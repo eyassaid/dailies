@@ -1,7 +1,18 @@
 {
     "(and :count more error)": "(وخطأ آخر)",
     "(and :count more errors)": "(و:count أخطاء أخرى)",
+    "Confirm the code sent to your email to open this page.": "أكّد الرمز المرسل إلى بريدك الإلكتروني لفتح هذه الصفحة.",
+    "If this wasn't you, someone knows your password: change it now.": "إذا لم تكن أنت، فهناك من يعرف كلمة مرورك: غيّرها الآن.",
     "Not found.": "غير موجود.",
+    "Please wait :seconds seconds before requesting a new code.": "يرجى الانتظار :seconds ثانية قبل طلب رمز جديد.",
+    "Requested at :time": "طُلب في :time",
+    "The code expires in :minutes minutes and can be used once.": "تنتهي صلاحية الرمز خلال :minutes دقائق ويمكن استخدامه مرة واحدة.",
+    "The code is invalid or has expired.": "الرمز غير صحيح أو انتهت صلاحيته.",
+    "Use this code to finish signing in to your admin account.": "استخدم هذا الرمز لإكمال تسجيل الدخول إلى حساب المسؤول.",
+    "Use this code to open the Users page.": "استخدم هذا الرمز لفتح صفحة المستخدمين.",
     "Your account is waiting for an administrator to approve access to bills.": "حسابك بانتظار موافقة المسؤول على الوصول إلى الفواتير.",
-    "Your bill storage is full (:used of :quota used). Delete or download some pictures to free up space.": "مساحة تخزين الفواتير ممتلئة (تم استخدام :used من :quota). احذف بعض الصور أو نزّلها لتحرير مساحة."
+    "Your admin sign-in code": "رمز تسجيل الدخول للمسؤول",
+    "Your bill storage is full (:used of :quota used). Delete or download some pictures to free up space.": "مساحة تخزين الفواتير ممتلئة (تم استخدام :used من :quota). احذف بعض الصور أو نزّلها لتحرير مساحة.",
+    "Your code to open the Users page": "رمز فتح صفحة المستخدمين",
+    "from IP :ip": "من عنوان IP :ip"
 }

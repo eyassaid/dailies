@@ -142,6 +142,17 @@ export default {
       newHere: "New here?",
       createAccount: "Create an account",
     },
+    twoFactor: {
+      title: "Check your email",
+      subtitle: "We sent a 6-digit code to {email}. Enter it to finish signing in.",
+      code: "Verification code",
+      expires: "The code expires in 5 minutes.",
+      submit: "Verify",
+      resend: "Send a new code",
+      resendIn: "Send a new code in {seconds}s",
+      resent: "A new code is on its way to your email.",
+      back: "Back to sign in",
+    },
     register: {
       title: "Create your account",
       subtitle: "Start organizing your diary, tasks, goals and bills — it takes a minute.",
@@ -560,6 +571,13 @@ export default {
   },
 
   admin: {
+    verification: {
+      title: "Confirm it's you",
+      text: "This page shows other people's accounts. We'll email you a 6-digit code that unlocks it for 15 minutes.",
+      send: "Send code",
+      sent: "We sent a 6-digit code to your email. Enter it to open the Users page.",
+      unlocked: "Users page unlocked for 15 minutes.",
+    },
     users: {
       title: "Users",
       description:

@@ -1,6 +1,10 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import adminUserService from '@/api/services/adminUserService'
+import { useAdminVerificationStore } from '@/stores/adminVerification'
+
+// The API answers this when the Users page needs a fresh emailed code
+const VERIFICATION_REQUIRED = 'admin_verification_required'
 
 /** Accounts as the admin manages them: approval for bills and storage limits. */
 export const useAdminUserStore = defineStore('adminUsers', () => {
@@ -24,6 +28,7 @@ export const useAdminUserStore = defineStore('adminUsers', () => {
       items.value = res.data
       meta.value = res.meta ?? null
     } catch (e) {
+      if (e.code === VERIFICATION_REQUIRED) useAdminVerificationStore().markLocked()
       if (request === latestRequest) error.value = e
       throw e
     } finally {
@@ -32,7 +37,13 @@ export const useAdminUserStore = defineStore('adminUsers', () => {
   }
 
   async function update(id, payload) {
-    const res = await adminUserService.update(id, payload)
+    let res
+    try {
+      res = await adminUserService.update(id, payload)
+    } catch (e) {
+      if (e.code === VERIFICATION_REQUIRED) useAdminVerificationStore().markLocked()
+      throw e
+    }
     const i = items.value.findIndex((u) => u.id === id)
     if (i !== -1) items.value[i] = res.data
     return res.data

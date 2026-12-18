@@ -1,0 +1,7 @@
+# Pages stay crawlable on purpose: crawlers must be able to open them to see the
+# "noindex" tag in index.html. Blocking them here would hide that tag.
+User-agent: *
+Disallow: /api/
+Disallow: /oauth/
+
+Sitemap: https://eyasdev.com/sitemap.xml

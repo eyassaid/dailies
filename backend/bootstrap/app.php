@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureAdminVerified;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -17,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Prepended: the locale must be set before route-model binding can throw a (translated) 404
         $middleware->api(prepend: [SetLocale::class]);
+        $middleware->alias(['admin.verified' => EnsureAdminVerified::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

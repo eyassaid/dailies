@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\AdminVerificationController;
 use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\Auth\AuthController;
 use App\Http\Controllers\Api\Bill\BillController;
@@ -16,6 +17,10 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('auth')->group(function () {
     Route::post('register', [AuthController::class, 'register'])->middleware('throttle:10,1');
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+    // Admins finish signing in with a code sent by email. The third throttle argument gives each
+    // route its own bucket, so failed logins don't use up the attempts for entering the code.
+    Route::post('login/verify', [AuthController::class, 'verifyLogin'])->middleware('throttle:5,1,login-verify');
+    Route::post('login/resend', [AuthController::class, 'resendLoginCode'])->middleware('throttle:3,1,login-resend');
 
     Route::middleware('auth:api')->group(function () {
         Route::get('me', [AuthController::class, 'me']);
@@ -39,7 +44,16 @@ Route::middleware('auth:api')->group(function () {
     Route::get('bills/{bill}/image', [BillController::class, 'image'])->name('bills.image');
 
     // Admin: approve accounts for bills and change their storage limits
+    // The Users page also needs an emailed code, which unlocks it for 15 minutes in this session
     Route::prefix('admin')->name('admin.')->group(function () {
-        Route::apiResource('users', AdminUserController::class)->only(['index', 'update']);
+        Route::get('verification', [AdminVerificationController::class, 'show'])->name('verification.show');
+        Route::post('verification/send', [AdminVerificationController::class, 'send'])
+            ->middleware('throttle:3,1,admin-code-send')->name('verification.send');
+        Route::post('verification/verify', [AdminVerificationController::class, 'verify'])
+            ->middleware('throttle:5,1,admin-code-verify')->name('verification.verify');
+
+        Route::middleware('admin.verified')->group(function () {
+            Route::apiResource('users', AdminUserController::class)->only(['index', 'update']);
+        });
     });
 });

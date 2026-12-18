@@ -12,6 +12,7 @@ import { useExpenseStore } from '@/stores/expenses'
 import { useTaskStore } from '@/stores/tasks'
 import { useSummaryStore } from '@/stores/summary'
 import { useAdminUserStore } from '@/stores/adminUsers'
+import { useAdminVerificationStore } from '@/stores/adminVerification'
 
 export const useAuthStore = defineStore('auth', () => {
   // State
@@ -19,6 +20,8 @@ export const useAuthStore = defineStore('auth', () => {
   const token = ref(localStorage.getItem(TOKEN_KEY))
   const loading = ref(false)
   const error = ref(null)
+  // Admin sign-in waiting for the emailed code: { challenge, expiresIn, resendIn, sentAt }
+  const pendingChallenge = ref(null)
 
   // Getters
   const isAuthenticated = computed(() => !!token.value)
@@ -49,22 +52,63 @@ export const useAuthStore = defineStore('auth', () => {
       useTaskStore(),
       useSummaryStore(),
       useAdminUserStore(),
+      useAdminVerificationStore(),
     ]) {
       store.$reset()
     }
   }
 
+  function setChallenge(data) {
+    pendingChallenge.value = {
+      challenge: data.challenge,
+      expiresIn: data.expires_in,
+      resendIn: data.resend_in,
+      sentAt: Date.now(),
+    }
+  }
+
+  /** Resolves to { twoFactor: true } when an admin still has to enter the emailed code. */
   async function login(credentials) {
     loading.value = true
     error.value = null
     try {
-      setSession(await authService.login(credentials))
+      const res = await authService.login(credentials)
+      if (res.data?.two_factor_required) {
+        setChallenge(res.data)
+        return { twoFactor: true }
+      }
+      setSession(res)
+      return { twoFactor: false }
     } catch (e) {
       error.value = e
       throw e
     } finally {
       loading.value = false
     }
+  }
+
+  async function verifyLogin({ code }) {
+    loading.value = true
+    error.value = null
+    try {
+      const res = await authService.verifyLogin({ challenge: pendingChallenge.value?.challenge, code })
+      setSession(res)
+      pendingChallenge.value = null
+    } catch (e) {
+      error.value = e
+      throw e
+    } finally {
+      loading.value = false
+    }
+  }
+
+  async function resendLoginCode() {
+    const res = await authService.resendLoginCode(pendingChallenge.value?.challenge)
+    setChallenge(res.data)
+  }
+
+  function cancelTwoFactor() {
+    pendingChallenge.value = null
   }
 
   async function register(payload) {
@@ -103,9 +147,28 @@ export const useAuthStore = defineStore('auth', () => {
 
   function $reset() {
     clearSession()
+    pendingChallenge.value = null
     loading.value = false
     error.value = null
   }
 
-  return { user, token, loading, error, isAuthenticated, isAdmin, hasBillAccess, login, register, fetchUser, refreshUser, logout, $reset }
+  return {
+    user,
+    token,
+    loading,
+    error,
+    pendingChallenge,
+    isAuthenticated,
+    isAdmin,
+    hasBillAccess,
+    login,
+    verifyLogin,
+    resendLoginCode,
+    cancelTwoFactor,
+    register,
+    fetchUser,
+    refreshUser,
+    logout,
+    $reset,
+  }
 })

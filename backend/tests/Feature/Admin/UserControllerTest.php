@@ -43,7 +43,7 @@ class UserControllerTest extends TestCase
         Bill::factory()->for($approved)->create(['image_size' => 1000]);
         Bill::factory()->for($approved)->create(['image_size' => 2500]);
         User::factory()->pending()->create(['name' => 'Pending']);
-        Passport::actingAs($this->admin);
+        $this->actingAsVerifiedAdmin($this->admin);
 
         $this->getJson('/api/admin/users')
             ->assertOk()
@@ -60,7 +60,7 @@ class UserControllerTest extends TestCase
     {
         User::factory()->pending()->create(['name' => 'Waiting Wendy']);
         User::factory()->create(['name' => 'Approved Amy', 'email' => 'amy@example.com']);
-        Passport::actingAs($this->admin);
+        $this->actingAsVerifiedAdmin($this->admin);
 
         $this->getJson('/api/admin/users?status=pending')
             ->assertOk()
@@ -82,7 +82,7 @@ class UserControllerTest extends TestCase
     public function test_admin_can_approve_and_revoke_access_to_bills(): void
     {
         $user = User::factory()->pending()->create();
-        Passport::actingAs($this->admin);
+        $this->actingAsVerifiedAdmin($this->admin);
 
         $this->patchJson("/api/admin/users/{$user->id}", ['bills_approved' => true])
             ->assertOk()
@@ -102,7 +102,7 @@ class UserControllerTest extends TestCase
         Passport::actingAs($user);
         $this->getJson('/api/bills')->assertForbidden();
 
-        Passport::actingAs($this->admin);
+        $this->actingAsVerifiedAdmin($this->admin);
         $this->patchJson("/api/admin/users/{$user->id}", ['bills_approved' => true])->assertOk();
 
         Passport::actingAs($user->fresh());
@@ -113,7 +113,7 @@ class UserControllerTest extends TestCase
     {
         $user = User::factory()->create();
         Bill::factory()->for($user)->create(['image_size' => 4096]);
-        Passport::actingAs($this->admin);
+        $this->actingAsVerifiedAdmin($this->admin);
 
         $this->patchJson("/api/admin/users/{$user->id}", ['storage_quota_mb' => 200])
             ->assertOk()
@@ -126,7 +126,7 @@ class UserControllerTest extends TestCase
     public function test_update_validates_input(): void
     {
         $user = User::factory()->create();
-        Passport::actingAs($this->admin);
+        $this->actingAsVerifiedAdmin($this->admin);
 
         $this->patchJson("/api/admin/users/{$user->id}", ['storage_quota_mb' => 0, 'bills_approved' => 'maybe'])
             ->assertUnprocessable()
@@ -136,7 +136,7 @@ class UserControllerTest extends TestCase
     public function test_admin_rights_cannot_be_granted_through_the_api(): void
     {
         $user = User::factory()->create();
-        Passport::actingAs($this->admin);
+        $this->actingAsVerifiedAdmin($this->admin);
 
         $this->patchJson("/api/admin/users/{$user->id}", ['is_admin' => true])->assertOk();
 
@@ -145,7 +145,7 @@ class UserControllerTest extends TestCase
 
     public function test_updating_missing_user_returns_404(): void
     {
-        Passport::actingAs($this->admin);
+        $this->actingAsVerifiedAdmin($this->admin);
 
         $this->patchJson('/api/admin/users/999', ['bills_approved' => true])->assertNotFound();
     }
